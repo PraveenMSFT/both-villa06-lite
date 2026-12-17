@@ -1,0 +1,1 @@
+const triangles=9580458,sizes=[59628984,38472720],parts=["scene-01.js","scene-02.js","scene-03.js","scene-04.js","scene-05.js","scene-06.js","scene-07.js","scene-08.js","scene-09.js","scene-10.js","scene-11.js","scene-12.js","scene-13.js","scene-14.js","scene-15.js","scene-16.js","scene-17.js","scene-18.js","scene-19.js","scene-20.js","scene-21.js","scene-22.js","scene-23.js"];
