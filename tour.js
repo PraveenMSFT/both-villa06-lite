@@ -18,6 +18,11 @@ function openStyles(show){
  if(show){turnOff();$('#stylesMenu [aria-pressed=true]').focus({preventScroll:true})}
 }
 function pickStyle(i){
+ openStyles(false);
+ if(i===sceneHost.active&&!sceneHost.busy)applyStyle(i);
+ else sceneHost.style(i)
+}
+function applyStyle(i){
  cam.theme=i;
  styleButton.querySelector('span').textContent=styleNames[i];
  styleButton.setAttribute('aria-label','Interior style, '+styleNames[i]);
@@ -186,7 +191,7 @@ function mapPlan(f){
  function rect(x,z,r,s,fill,stroke='none',width=1){
  return '<rect x="'+X(x)+'" y="'+Y(z)+'" width="'+Math.max(.3,(r-x)*scale)+'" height="'+Math.max(.3,(s-z)*scale)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'}
  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Choose a room on the floor plan">';
- for(let [y,x,z,r,s,m] of slabs)svg+=rect(x,z,r,s,(x===-9.31||x===-9.75||x===5.786||x===-6.459&&z>.3)?'#d1deca':m==='758c481'?'#bed5af':m.startsWith('ac5')?'#e1c8ad':y===-1.65?'#ccdbcc':'#fffcf5','#948975',1.12);
+ for(let [y,x,z,r,s,m] of slabs)svg+=rect(x,z,r,s,(x===-8.41||x===-8.42||x===5.786||x===-6.459&&z>.3)?'#d1deca':m==='758c481'?'#bed5af':m.startsWith('ac5')?'#e1c8ad':y===-1.65?'#ccdbcc':'#fffcf5','#948975',1.12);
  for(let [y,x,z,r,s,kind] of house.obstacles){
  if(getLevel(y)!==f)continue;
  svg+=rect(x,z,r,s,kind===0?'#48574e':'#e0d6c4',kind===0?'#48574e':'#b5a995',kind===0?1.14:.5)}
@@ -248,9 +253,9 @@ function mapPlan(f){
  listing.scrollTop=0
 }
 function showMap(){if(cam.fixed)closeCamera();openStyles(false);if(explore.open){explore.close();return}turnOff();mapPlan(homeView());explore.showModal();$('#listing .on')?.scrollIntoView({block:'nearest'})}
-function mark(){dirty=true;if(!tick)tick=requestAnimationFrame(draw)}
+function mark(){dirty=true;if(!tick&&!document.hidden)tick=requestAnimationFrame(draw)}
 function draw(now){
- tick=0;const dt=Math.min(.067,(now-prev)/1000||.016);prev=now;
+ tick=0;if(document.hidden)return;const dt=Math.min(.067,(now-prev)/1000||.016);prev=now;
  let before=dirty;dirty=false;
  let key=k=>keys.has(k)?1:0;
  let dz=key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown'),dx=key('KeyD')-key('KeyA');
@@ -274,9 +279,9 @@ function draw(now){
  if(Math.abs(cam.night-targetNight)<.003)cam.night=targetNight;before=true
  }
  if(before){
- const low=(moving||drag?.moved)&&window.devicePixelRatio>1.4;
- render(cam,low?.76:1);
- if(low){clearTimeout(frameTimer);frameTimer=setTimeout(mark,155)}
+
+ render(cam);
+
  }
  if(moving||cam.night!==targetNight)mark();
 }
@@ -344,15 +349,15 @@ function bind(){
  };
  canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;mark()};
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.sign(e.deltaY)*.049)},{passive:false});
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();turnOff();issue('The graphics context was interrupted. Reload the page to continue.')})
+
 }
 function issue(e){let b=$('#loading');b.style.opacity=1;b.style.pointerEvents='auto';b.textContent=e.message||String(e)}
 try{
- render=renderer(canvas);bind();
+ render=sceneHost.render;bind();
  let [index,night,map,style]=location.hash.slice(1).split(',');
  pickStyle(clamp(Math.floor(+style||0),0,4));
  visit(index!==''&&stops[+index]?+index:8,true);changeLight(+night===1?1:0,true);
  render(cam);
- if(map==='camera')openCamera(Math.max(0,Math.min(10,+index||0)));if(map==='styles')openStyles(true);if(angles[selected]&&(map==='shower'||map==='basin'))focusBath(selected,map==='shower'?1:0);if(map==='map')showMap();if(map==='help')info.showModal();
+ if(map==='camera')openCamera(Math.max(0,Math.min(10,Math.floor(+index||0))));if(map==='styles')openStyles(true);if(angles[selected]&&(map==='shower'||map==='basin'))focusBath(selected,map==='shower'?1:0);if(map==='map')showMap();if(map==='help')info.showModal();
  requestAnimationFrame(()=>{let l=$('#loading');l.style.opacity=0;l.style.pointerEvents='none'});
 }catch(e){issue(e);console.error(e)}

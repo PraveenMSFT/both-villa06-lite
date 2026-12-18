@@ -1,11 +1,12 @@
 'use strict';
 function renderer(canvas){
-const gl=canvas.getContext("webgl2",{powerPreference:"high-performance",antialias:true,alpha:false,preserveDrawingBuffer:true});
+const mobile=matchMedia("(pointer: coarse)").matches,small=MODEL.lite||mobile;
+const gl=canvas.getContext("webgl2",{powerPreference:small?"default":"high-performance",antialias:!small,alpha:false,preserveDrawingBuffer:false,stencil:false});
 if(!gl)throw Error('This walkthrough needs WebGL 2. Try Chrome or Edge with graphics acceleration enabled.');
 const pg=gl.createProgram();
 function compile(type,s){
  const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+s);gl.compileShader(sh);
- if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(pg,sh)
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(pg,sh);gl.deleteShader(sh)
 }
 compile(gl.VERTEX_SHADER,`
 precision highp float;precision highp int;
@@ -375,6 +376,8 @@ void main(){
  vec2 b=q*vec2(92.,103.);vec2 a=abs(fract(b)-.5);
  float st=smoothstep(.285,.402,max(a.x,a.y));k+=mix(.119-st*.416,-.027,smoothstep(.12,.57,fwidth(b.x)));
  k+=.13*noise(uv*187.);
+ float fibres=sin(3.141593*(b.x+b.y))*sin(3.141593*(b.x-b.y));
+ k+=.16*fibres*(1.-smoothstep(.06,.44,fwidth(b.x)));
  }else if(m==6){
  k+=.22*fb(uv*6.)+.19*n.y+.08*sin(uv.x*35.+abs(uv.y-.5)*9.)*(1.-smoothstep(1.5,3.,dist));
  float line=1.-smoothstep(.009,.039,abs(uv.y-.5));k+=line*.16*(1.-smoothstep(1.5,3.,dist));
@@ -401,6 +404,7 @@ void main(){
  if(m==6&&zone!=25&&P.y<2.6&&P.x>4.8)light*=.86;
  if((zone==25||role==12)&&m!=9)light=light/(1.+.23*max(light-.723,vec3(0.)));
  if(m==6)k+=.29*fb(q*21.)+.19*noise(q*163.);
+ if(m==1&&zone==25&&base.r<.57){k+=.214*fb(q*13.)+.158*noise(q*167.);}
  vec3 color=albedo*k*light;
  if(spec>0.){
  float re=pow(1.-facing,3.);
@@ -423,19 +427,35 @@ gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.
 gl.useProgram(pg);
 let loc=n=>gl.getUniformLocation(pg,n);
 let u={};for(let k of ['eye','night','theme','lens','size','right','forward','up'])u[k]=loc(k);
-let bytes=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);let b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a};
-const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-let vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,faces,gl.STATIC_DRAW);
-let attr=(i,n,t,norm,off)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,norm,24,off)};
-attr(0,3,gl.SHORT,false,0);attr(1,3,gl.BYTE,true,6);attr(2,1,gl.UNSIGNED_BYTE,false,9);attr(3,2,gl.SHORT,false,10);attr(4,3,gl.UNSIGNED_BYTE,true,14);attr(5,3,gl.UNSIGNED_BYTE,false,17);attr(6,3,gl.UNSIGNED_BYTE,false,20);attr(7,1,gl.UNSIGNED_BYTE,false,23);
+const batches=new Map();
+render.upload=function(p,raw){
+ const off=p.vertices*MODEL.stride,vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ let vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,raw.subarray(0,off),gl.STATIC_DRAW);
+ let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,raw.subarray(off),gl.STATIC_DRAW);
+ let attr=(i,n,t,norm,off)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,norm,MODEL.stride,off)};
+ if(MODEL.lite){
+ attr(0,3,gl.SHORT,false,0);attr(1,3,gl.BYTE,true,6);attr(2,1,gl.UNSIGNED_BYTE,false,9);attr(3,2,gl.SHORT,false,10)
+ }else{
+ attr(0,3,gl.FLOAT,false,0);attr(1,3,gl.FLOAT,false,12);attr(2,1,gl.UNSIGNED_BYTE,false,42);attr(3,2,gl.FLOAT,false,24)
+ }
+ let k=MODEL.lite?14:32;
+ attr(4,3,gl.UNSIGNED_BYTE,true,k);attr(5,3,gl.UNSIGNED_BYTE,false,k+3);attr(6,3,gl.UNSIGNED_BYTE,false,k+6);attr(7,1,gl.UNSIGNED_BYTE,false,k+9);
+ gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+ if(gl.getError()!==gl.NO_ERROR)throw Error('Graphics memory unavailable. Close other graphics pages and try the Lite edition.');
+ batches.set(p,{vao,ib,vb})
+};
+render.drop=function(g){
+ for(let [p,o] of batches)if(p.group===g){gl.deleteVertexArray(o.vao);gl.deleteBuffer(o.ib);gl.deleteBuffer(o.vb);batches.delete(p)}
+};
+render.bytes=()=>Array.from(batches.keys()).reduce((a,p)=>a+p.vertices*MODEL.stride+p.count*2,0);
+
 let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
 let noise=new Uint8Array(512*512),seed=843;for(let i=0;i<noise.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;noise[i]=seed>>>24}
 gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,512,512,0,gl.RED,gl.UNSIGNED_BYTE,noise);
 gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
 gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const {sin,cos,abs,tan}=Math;
-let total=faces.length/4;
+
 function render(cam,quality=1){
  let {x,z,yaw:a,pitch:p,night:night,fov}=cam,y=(cam.stair?.y??cam.floor)+1.536+(cam.eyeAdjust||0);
  if(!cam.stair&&!cam.fixed){
@@ -449,11 +469,13 @@ function render(cam,quality=1){
  if(cam.floor===-3.15&&x<-4.16)y-=.083;
  if(cam.floor===-1.65&&x>6.04)y-=.127;
  if(cam.floor===-6.3){
- if(x<-2.172)y-=.451*span(Math.max((.366-z)/.986,(-5.38-x)/.682))+(x>-6.46?(Math.max(0,-6.394-z)*.37):0);
+ if(x<-2.172)y-=.451*span(Math.max((.366-z)/.986,(-5.38-x)/.682))+(x>-6.459&&x< -2.171?1.0555*span((-6.394-z)/2.803):0);
  else if(z< -3.86&&x<-.08)y-=.117+.334*span((-x-.11)/.55);
  else if(z< -5.49||x>4.3&&z<-1.853||x>5.29)y-=.117;
  }}
- let mult=Math.min(devicePixelRatio||1,1.65,2130/innerWidth,1360/innerHeight)*quality;
+ let cap=MODEL.lite?820000:mobile?1390000:5190000;
+ let mult=Math.min(devicePixelRatio||1,small?1.45:2,Math.sqrt(cap/Math.max(1,innerWidth*innerHeight)),(small?1550:3400)/Math.max(innerWidth,innerHeight))*quality;
+
  let w=Math.round(innerWidth*mult),h=Math.round(innerHeight*mult);
  if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
  let Y=tan(fov/2)*Math.max(1,Math.min(1.35,h/w)),X=w/h*Y;
@@ -461,14 +483,25 @@ function render(cam,quality=1){
  gl.uniform1i(u.theme,[0,4,1,2,3][cam.theme||0]);gl.uniform3f(u.eye,x,y,z);gl.uniform3fv(u.right,R);gl.uniform3fv(u.forward,F);gl.uniform3fv(u.up,U);gl.uniform1f(u.night,night);gl.uniform2f(u.lens,1/X,1/Y);gl.uniform2f(u.size,w,h);
  gl.clearColor(.777-.74*night,.854-.79*night,.92-.787*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  let fr=[F];for(let s of [-1,1]){fr.push(F.map((d,i)=>d*X+s*R[i]));fr.push(F.map((d,i)=>d*Y+s*U[i]))}
- let visible=[];
- for(let cell of clusters){if(cell[8]&&cell[8]!==[20,24,21,22,23][cam.theme||0])continue;
+ let visible=[],alpha=[],last=null,active=[20,24,21,22,23][cam.theme||0];
+ for(let [pack,batch] of batches){
+ if(pack.group>0&&pack.group!==active)continue;
+ if(pack.group<0){alpha.push([pack,batch]);continue}
+ for(let cell of pack.cells){
  let [idx,len,u,v,w,dx,dy,dz]=cell;u-=x;v-=y;w-=z;
  if(fr.some(([a,b,c])=>u*a+v*b+w*c+abs(a)*dx+abs(b)*dy+abs(c)*dz<-.01))continue;
- visible.push([u*u+v*v+w*w,idx,len])}
+ visible.push([u*u+v*v+w*w,idx,len,batch.vao])
+ }}
  visible.sort((a,b)=>a[0]-b[0]);
- for(let [d,idx,len] of visible)gl.drawElements(gl.TRIANGLES,len,gl.UNSIGNED_INT,idx*4);
- gl.enable(gl.BLEND);gl.depthMask(false);gl.drawElements(gl.TRIANGLES,Math.floor(total-triangles),gl.UNSIGNED_INT,triangles*4);gl.depthMask(true);gl.disable(gl.BLEND);
+ for(let [d,idx,len,vao] of visible){
+ if(vao!==last){gl.bindVertexArray(vao);last=vao}
+ gl.drawElements(gl.TRIANGLES,len,gl.UNSIGNED_SHORT,idx*2)
+ }
+ gl.enable(gl.BLEND);gl.depthMask(false);
+ for(let [p,o] of alpha){gl.bindVertexArray(o.vao);gl.drawElements(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0)}
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+ 
+
 }
 return render
 }

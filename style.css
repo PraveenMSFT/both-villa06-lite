@@ -183,3 +183,5 @@ h1{font:normal 30px Georgia,serif;margin:4px 0 0;letter-spacing:-.5px}
 #stylesMenu .title{margin-bottom:6px}
 }
 
+
+#stylesButton[aria-busy=true]{opacity:.65;cursor:progress;box-shadow:0 0 0 3px #c99952}

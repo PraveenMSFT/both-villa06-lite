@@ -1,11 +1,20 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V4
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V5 Lite
 Kozhikode, Kerala
+
+Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
+
+V5 uses a continuous ramp to the lower porch, narrower side strips and
+new joinery detailing based on IN.04. The driveway grade and property
+lines are visual estimates from A-102 and the exterior views. The
+bathroom door positions show open or pocketed leaves. Fixtures are
+adjusted to their supporting faces. The service view retains the
+source symbols for comparison.
 
 OPEN ON A COMPUTER
 
 Extract the entire ZIP to a new folder. Open index.html in a current browser
 with WebGL 2 and hardware acceleration. Everything the walkthrough needs
-is in this folder. Leave the numbered scene files next to index.html.
+is in this folder. Leave the numbered part files next to index.html.
 
 OPEN ON A PHONE
 
@@ -16,7 +25,10 @@ tap on the scene takes one step in that direction.
 HOST ON GITHUB PAGES
 
 This is a static site. Upload the extracted files together at the top
-level of the publishing folder. Keep the names unchanged. In the
+level of the publishing folder. Keep the names unchanged. Use separate folders for Full
+and Lite because some filenames are shared. Replace every file together
+when updating an existing version. A message naming a part means that
+file should be checked against the extracted ZIP. In the
 repository's Pages settings select the branch and folder containing
 index.html as the publishing source. No build command is needed.
 See https://docs.github.com/en/pages/getting-started-with-github-pages
