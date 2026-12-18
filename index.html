@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#162e25">
-<title>Villa 06 · Barefoot on the Hills · V5 Lite</title>
+<title>Villa 06 · Barefoot on the Hills · V6 Lite</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.4 2.7c-1.2.6-1.4 1.2-1.4 2.3m0 3v.1"/></symbol>
 <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 7v4"/></symbol>
-<symbol id="steps" viewBox="0 0 24 24"><path d="M2 20h5v-5h5v-5h5V5h5M3 4h7l-7 7"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><path d="M2 20h5v-5h5v-5h5V6h5M3 4h7l-7 7"/></symbol>
 <symbol id="house" viewBox="0 0 46 46"><path d="M3 24 23 5l20 19M8 22v16h30V22M13 20l10-9 10 9M19 38V24h8v14M3 41h40"/><path d="M13 25v8m20-8v8"/></symbol>
 <symbol id="styleIcon" viewBox="0 0 24 24"><path d="M2 7.5 12 2l10 5.5L12 13zM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5"/></symbol>
 <symbol id="look" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -30,7 +30,7 @@
 <header>
  <div class="identity"><div class="brand"><svg><use href="#house"/></svg><div>Villa 06<small>BAREFOOT ON THE HILLS</small></div></div>
  <button id="stylesButton" aria-label="Interior style" title="Interior style · V" aria-controls="stylesMenu" aria-expanded="false"><svg><use href="#styleIcon"/></svg><span>Sapiens</span><svg><use href="#more"/></svg></button></div>
- <nav id="tabs" class="group" aria-label="Floor"><button data-floor="0" title="Ground floor · 1">GF</button><button data-floor="1" title="Family living and bedrooms · 2">GF-1</button><button data-floor="2" title="Study and home theatre · 3">GF-2</button><button title="Outdoor walk · 4">Outside</button><button title="Camera views · 5">Cameras</button></nav>
+ <nav id="tabs" class="group" aria-label="Floor"><button data-floor="0" title="Ground floor · 1">GF</button><button data-floor="1" title="Family living and bedrooms · 2">GF-1</button><button data-floor="2" title="Study and home theatre · 3">GF-2</button><button title="Outdoor walk · 4">Outside</button><button title="Camera views · 5">Cameras</button><button title="Roof terrace · 6">Terrace</button></nav>
  <div class="tools"><div id="lighting" class="group"><button id="day" title="Daylight" aria-label="Daylight"><svg><use href="#sun"/></svg><span>Day</span></button><button id="night" title="Night lighting" aria-label="Night lighting"><svg><use href="#moon"/></svg><span>Night</span></button></div>
  <button class="round" id="helpButton" aria-label="Controls" title="Controls · ?"><svg><use href="#help"/></svg></button>
  <button class="round" id="full" aria-label="Full screen" title="Full screen · F"><svg><use href="#expand"/></svg></button></div>
@@ -63,7 +63,7 @@
 <div id="veil"></div>
 <dialog id="explore">
  <div class="heading"><div><small>VILLA 06</small><h1>Rooms &amp; plan</h1></div><button class="close round" aria-label="Close"><svg><use href="#close"/></svg></button></div>
- <div id="mapTabs" class="group"><button data-floor="0">GF</button><button data-floor="1">GF-1</button><button data-floor="2">GF-2</button></div>
+ <div id="mapTabs" class="group"><button data-floor="0">GF</button><button data-floor="1">GF-1</button><button data-floor="2">GF-2</button><button data-floor="3">Terrace</button></div>
  <div class="mapbody">
    <div class="drawing"><div id="svgwrap"></div><div class="legend"><b></b>You are here <span>·</span> <a href="services.html" target="_blank" rel="noopener" style="color:#155a48;font-weight:600">Fittings &amp; services ↗</a></div></div>
    <div id="listing"></div>
@@ -83,7 +83,7 @@
  <p>Return to the entrance<span>Home</span></p>
  <p>Full screen<span>F</span></p>
  </div>
- <div class="note">Walk straight onto the stairs and turn at each landing. Family living opens off the first landing. Outside (4) has five garden shortcuts. Only the two lower gardens connect directly. Drag to look and pinch or scroll to zoom. Cameras (5) shows projected views. Press Esc to return.<br><a href="services.html" target="_blank" rel="noopener">View the fittings and services schedule</a></div>
+ <div class="note">Walk straight onto the stairs and turn at each landing. Family living opens off the first landing. Outside (4) has five garden shortcuts. Only the two lower gardens connect directly. Drag to look and pinch or scroll to zoom. Cameras (5) shows projected views. Press Esc to return. Choose Terrace (6) or climb behind the upper garage. Use the buttons in the entrance hall and study to reveal the breaker panel, move the partition or raise the screen.<br><a href="services.html" target="_blank" rel="noopener">View the fittings and services schedule</a></div>
  <div class="fine">This model interprets the interior concept and dimensioned plans. Finishes, fixtures, lighting and outdoor spaces are illustrative.</div>
 </dialog>
 <div id="loading"><svg><use href="#house"/></svg><strong>Villa 06</strong><small>PREPARING THE WALKTHROUGH</small><div></div></div>

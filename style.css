@@ -185,3 +185,7 @@ h1{font:normal 30px Georgia,serif;margin:4px 0 0;letter-spacing:-.5px}
 
 
 #stylesButton[aria-busy=true]{opacity:.65;cursor:progress;box-shadow:0 0 0 3px #c99952}
+
+@media(min-width:761px) and (max-width:1190px){#tabs button{font-size:12px;min-width:0;padding:0 8px}}
+@media(max-width:760px){#tabs button{font-size:12px;min-width:0;padding:0 8px}}
+@media(max-width:374px){#tabs button{font-size:11px;padding:0 5px}}

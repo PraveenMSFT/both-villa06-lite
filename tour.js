@@ -10,7 +10,7 @@ const groups=[
 groups[0].push(['Entrance & garden',36,37,38,39],['Kitchen & utility details',40,41,45]);
 groups[1].push(['Zen garden',42]);
 groups[2].push(['Porch & garden',43,44]);
-groups[0].push(['Outside',46]);groups[1].push(['Family garden',47]);groups[2].push(['Outside',49,50]);
+groups[3]=[['Roof terrace',51,52,53,54,55,56]];groups[0].push(['Outside',46,57]);groups[1].push(['Family garden',47],['Garage terrace',58]);groups[2].push(['Outside',49,50]);
 const styleNames=['Sapiens','Kerala / Bali','Mediterranean','Minimalist','Indian Rustic'];
 const stylesMenu=$('#stylesMenu'),styleButton=$('#stylesButton');
 function openStyles(show){
@@ -49,33 +49,46 @@ const nearby={
  39:[[16,'Patio basin'],[9,'Dining']],40:[[41,'Fridge & racks'],[6,'Kitchen']],41:[[40,'Breakfast counter'],[7,'Utility']]
 };
 const angles={
- 2:[[4.093,-1.492,3.237,-.321,-.327,1.272],[4.947,-1.604,4.583,-.263,.106,1.59]],
- 5:[[-4.302,9.859,-4.94,11.165,-.347,1.282],[-5.974,9.885,-5.789,11.243,.055,1.554]],
- 19:[[4.093,-1.492,3.237,-.321,-.327,1.272],[4.916,-1.585,4.657,-.263,.112,1.603]],
+ 2:[[3.625,-1.469,2.532,-.543,-.297,1.412],[4.947,-1.604,4.583,-.263,.106,1.59]],
+ 5:[[-5.201,9.955,-4.503,10.853,-.317,1.49],[-5.974,9.885,-5.789,11.243,.055,1.554]],
+ 19:[[3.625,-1.469,2.532,-.543,-.297,1.412],[4.916,-1.585,4.657,-.263,.112,1.603]],
  22:[[-1.839,-3.453,-.942,-2.152,-.304,1.272],[-1.871,-3.467,-2.083,-2.145,.105,1.593]],
- 33:[[4.041,-1.47,3.037,-.331,-.33,1.271],[4.954,-1.541,4.717,-.302,.055,1.57]]
+ 33:[[3.807,-1.524,2.958,-.316,-.33,1.355],[4.954,-1.541,4.717,-.302,.055,1.57]]
 };
 function focusBath(index,mode){
  let [x,z,tx,tz,pitch,fov]=angles[index][mode];
  turnOff();selected=index;activeName=stops[index][1];
  Object.assign(cam,{x,z,pitch,fov,yaw:Math.atan2(tx-x,z-tz),eyeAdjust:mode?-.18:-.184});
- $('#inspection').textContent=mode===0?'Countertop basin and western WC':index===2?'Rain shower, twin shoulder sprays and six body jets. The slim unit with a blue display controls the steam.':(index===19||index===22)?'Rain shower, twin shoulder sprays and six body jets':'Shower area with a glass partition';
+ $('#inspection').textContent=mode===0?'Countertop basin and western WC':index===2?'Rain shower, twin shoulder sprays and six body jets. The slim unit with a blue display controls the steam.':(index===19||index===22)?'Rain and shoulder showers, four body jets, hand shower, spout and six thermostatic controls':'Shower area with a glass partition';
  mark();update();canvas.focus({preventScroll:true})
+}
+function actuate(i){
+  turnOff();
+  let open=1-mechanics.target[i];
+  if(i===0&&open)Object.assign(cam,{x:-.767,z:8.235,yaw:Math.atan2(-1.24,-.21),pitch:.042,fov:1.145});
+  if(i===1&&open&&Math.abs(cam.x)<.239&&cam.z> -3.45&&cam.z<-.7){
+   let x=cam.x>0?.296:-.296;if(allowed(cam.floor,x,cam.z))cam.x=x;else visit(31)
+  }
+  mechanics.clock=performance.now();mechanics.target[i]=open;lastLink='!';update();mark();canvas.focus({preventScroll:true})
 }
 function contextualLinks(){
  let index=selected>=0?selected:stops.findIndex(v=>v[1]===locate(cam.floor,cam.x,cam.z));
  if(index===-1&&cam.floor===0&&cam.z>9.6&&cam.z<13.11&&cam.x> -2.09&&cam.x<.13)return [[37,'Upper porch'],[38,'Utility entrance']];
  if(angles[index])return [[-1,'Basin & WC',index],[-2,index===2?'Jets & steam':index===19||index===22?'Rain & jets':'Shower',index]];
+ if(cam.floor===0&&!cam.stair&&cam.z>6.9&&cam.z<9.59&&cam.x> -2.09&&cam.x<1.85)
+  return [[-3,mechanics.target[0]?'Close picture':'Reveal DB'],...(nearby[index]||[])];
+ if(cam.floor===-6.3&&cam.z<-.1&&(cam.x<1.76||cam.z<-1.86))
+  return [[-4,mechanics.target[1]?'Open partition':'Close partition'],[-5,mechanics.target[2]?'Lower screen':'Raise screen']];
  return nearby[index]||null;
 }
 
-const homes=[8,26,30],names=['GF   /   Ground floor','GF-1   /   Half-landing','GF-1   /   Bedroom level','GF-2   /   Lower floor'];
+const homes=[8,26,30],names=['GF   /   Ground floor','GF-1   /   Half-landing','GF-1   /   Bedroom level','GF-2   /   Lower floor','TERRACE   /   Roof level'];
 let cam={x:0,z:0,floor:0,yaw:0,pitch:0,night:0,fov:1.145};
 let tick=0,dirty=true,prev=0,lastMove=0,speed=1,drag=null,keys=new Set(),tap=null,render,stage=0,targetNight=0,vel=0,selected=-1,activeName='',lastLabel='',mapFloor=0,frameTimer,fadeTimer,lastLink='';
 const homeView=()=>getLevel(cam.floor);
 const turnOff=()=>{keys.clear();drag=null;tap=null;pad.forEach(b=>b.classList.remove('down'))};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function visit(index,initial=false){cam.fixed=false;cam.stair=null;
+function visit(index,initial=false){cam.fixed=false;cam.stair=null;cam.ladder=null;mechanics.ride=0;
  const [floor,name,x,z,yaw,pitch]=stops[index];
  openStyles(false);$('#inspection').textContent='';cam.eyeAdjust=0;
  turnOff();selected=index;activeName=name;lastLabel='';
@@ -98,11 +111,12 @@ function linksFor(){
 }
 const outsideStops=[46,47,48,49,50],gardenNames=['Front garden','Family garden','Zen garden','Lower porch','MPR garden'];
 function sector(c){
- if(c.stair||c.fixed)return -1;
+ if(c.ladder)return c.floor===0?0:-1;
+ if(c.floor===3.15||c.stair||c.fixed)return -1;
  let {x,z,floor:y}=c;
  if(y===0&&((x<.13&&z>11.55)||(x>=.13&&x<3.59&&z>14.25)||(x>=3.59&&z>13.08)||(x>5.31&&z>7.4)||(x< -6.45&&z>5.45)||x>5.37&&z>5.5||x> -2.09&&x<.13&&z>9.6))return 0;
  if(y===-1.65&&x>4.86)return 1;
- if(y===-3.15&&x< -4.16&&(z>2.42||x< -6.46))return 2;
+ if(y===-3.15&&(x< -4.16&&(z>2.42||x< -6.46)||x< -2.21&&z< -3.8))return 2;
  if(y===-6.3){
  if(z< -5.53&&x>-.1||x>5.30||x>4.29&&z>0||x>4.31&&z< -1.87||x> -.5&&z< -4.73&&x<0)return 4;
  if(x< -2.18&&!(x> -5.38&&z>.372)||z< -3.89&&x<-.1)return 3
@@ -114,7 +128,7 @@ function openCamera(i){
  turnOff();openStyles(false);if(explore.open)explore.close();
  if(!cam.fixed)returnView=[{...cam},selected,activeName];
  let [name,x,y,z,tx,ty,tz,fov,type]=house.cameras[i];
- Object.assign(cam,{x,z,stair:null,eyeAdjust:0,floor:y-1.536,yaw:Math.atan2(tx-x,z-tz),pitch:Math.atan2(ty-y,Math.hypot(tx-x,tz-z)),fov,fixed:true,lens:i});
+ mechanics.ride=0;Object.assign(cam,{x,z,ladder:null,stair:null,eyeAdjust:0,floor:y-1.536,yaw:Math.atan2(tx-x,z-tz),pitch:Math.atan2(ty-y,Math.hypot(tx-x,tz-z)),fov,fixed:true,lens:i});
  selected=-1;lastLabel='';lastLink='!';$('#inspection').textContent=type+'  ·  Simulated field of view';
  mark();update();canvas.focus({preventScroll:true})
 }
@@ -123,10 +137,17 @@ function closeCamera(){
  Object.assign(cam,c,{theme:t,night:l,fixed:false});selected=i;activeName=n;lastLabel='';lastLink='!';
  $('#inspection').textContent='';mark();update()
 }
-function viewMode(){return cam.fixed?4:sector(cam)>=0?3:homeView()}
+function viewMode(){return cam.fixed?4:cam.floor===3.15?5:sector(cam)>=0?3:homeView()}
+function ride(sign){
+ mechanics.clock=performance.now();
+ if(cam.ladder){turnOff();mechanics.ride=sign;cam.yaw=sign*Math.PI*.5;cam.pitch=sign*.29}
+ else{visit(sign>0?57:56,true);mechanics.ride=sign}
+ mark()
+}
 function externalControls(){
  let mode=viewMode(),section=sector(cam);
- let key=mode+'/'+(cam.fixed?cam.lens:section);
+ let ladder=cam.x< -5.42&&Math.abs(cam.z-6.303)<.77;
+ let key=[mode,cam.fixed?cam.lens:section,selected,ladder,!!cam.ladder].join('/');
  if(key===lastLink)return;
  lastLink=key;stairLinks.innerHTML='';$('#guide').style.opacity='0';
  function add(label,action,on){
@@ -140,8 +161,15 @@ function externalControls(){
   house.cameras.forEach(([name],i)=>select.add(new Option(('0'+(i+1)).slice(-2)+'  '+name,i)));
   select.value=cam.lens;select.onchange=()=>openCamera(+select.value);stairLinks.append(select);
   add('Next ›',()=>openCamera((cam.lens+1)%n));add('Return to walk',closeCamera,true);
+ }else if(cam.ladder){
+ add('Climb',()=>ride(1));add('Descend',()=>ride(-1))
+ }else if(mode===5){
+ for(let i=51;i<=56;i++)add(stops[i][1],()=>visit(i),selected===i);
+ if(ladder)add('Descend',()=>ride(-1))
  }else{
  gardenNames.forEach((name,i)=>add(name,()=>visit(outsideStops[i]),i===section));
+ if(section===0)add(ladder?'Climb':'Ladder access',()=>ladder?ride(1):visit(57));
+ if(section===2)add('Garage terrace',()=>visit(58),selected===58);
  }
 }
 function touches(){
@@ -162,7 +190,7 @@ function touches(){
 
 
 function update(){
- let mode=viewMode(),name=cam.fixed?house.cameras[cam.lens][0]:cam.stair?'Staircase':mode===3?gardenNames[sector(cam)]:selected>=0?activeName:locate(cam.floor,cam.x,cam.z);
+ let mode=viewMode(),name=cam.fixed?house.cameras[cam.lens][0]:cam.ladder?'Terrace ladder':cam.stair?'Staircase':selected===57||selected===58?activeName:mode===3?gardenNames[sector(cam)]:selected>=0?activeName:locate(cam.floor,cam.x,cam.z);
  let idTag=name+mode+cam.floor;
  if(lastLabel!==idTag){
  $('#room').textContent=name;
@@ -175,7 +203,7 @@ function update(){
  let localLinks=contextualLinks(),list=localLinks||linksFor(),id=String(list);
  if(id!==lastLink){
  stairLinks.innerHTML='';list.forEach(([i,t,room])=>{
- let b=document.createElement('button');b.innerHTML='<svg><use href="#'+(localLinks?'look':'steps')+'"/></svg>'+t;b.onclick=()=>i<0?focusBath(room,-1-i):visit(i);stairLinks.append(b)});
+ let b=document.createElement('button');b.innerHTML='<svg><use href="#'+(localLinks?'look':'steps')+'"/></svg>'+t;b.onclick=()=>i<=-3?actuate(-3-i):i<0?focusBath(room,-1-i):visit(i);stairLinks.append(b)});
  lastLink=id
  }
  $('#guide').style.opacity=(list.length||stage)?'0':'1'
@@ -195,9 +223,9 @@ function mapPlan(f){
  for(let [y,x,z,r,s,kind] of house.obstacles){
  if(getLevel(y)!==f)continue;
  svg+=rect(x,z,r,s,kind===0?'#48574e':'#e0d6c4',kind===0?'#48574e':'#b5a995',kind===0?1.14:.5)}
- svg+=rect(.013,.06,4.189,2.29,'#dedace','#708076',1.15);
+ if(f!==3){svg+=rect(.013,.06,4.189,2.29,'#dedace','#708076',1.15);
  for(let i=0;i<11;i++)svg+=rect(.01+i*.299,.078,.033+i*.299,2.29,'#877f6c');
- svg+=rect(.012,1.141,3.176,1.206,'#5b655b');
+ svg+=rect(.012,1.141,3.176,1.206,'#5b655b');}
  const label=(x,z,txt)=>'<text x="'+X(x)+'" y="'+Y(z)+'" text-anchor="middle" font-size="10" letter-spacing="1.55" fill="#776d59" font-weight="600">'+txt+'</text>';
  if(f==0)svg+=label(2.035,4.174,'OPEN BELOW');
  
@@ -278,6 +306,23 @@ function draw(now){
  cam.night+=clamp(targetNight-cam.night,-dt*2.35,dt*2.35);
  if(Math.abs(cam.night-targetNight)<.003)cam.night=targetNight;before=true
  }
+ const elapsed=clamp((now-(mechanics.clock??now))/1000,.001,.91);
+ mechanics.clock=now;
+ if(mechanics.ride&&!cam.fixed&&!explore.open&&!info.open){
+  const up=mechanics.ride>0;
+  if(dx||dz||tap)mechanics.ride=0;
+  else{
+   selected=-1;let remain=cam.ladder?3.88*(up?1-cam.ladder.p:cam.ladder.p):(up?-7.08-cam.x:cam.x+6.17)+3.88;
+   moveBy(cam,Math.min(remain+.032,reduced?5:elapsed*1.67)*mechanics.ride,0);
+   if(!cam.ladder&&cam.floor===(up?3.15:0)){mechanics.ride=0;cam.pitch=-.118}
+   else mark();
+   update();before=true;
+  }
+ }
+ for(let i=0;i<3;i++){
+  const t=mechanics.target[i],p=mechanics.state[i];
+  if(t!==p){mechanics.state[i]=reduced?t:p+clamp(t-p,-elapsed*1.39,elapsed*1.39);before=true;mark()}
+ }
  if(before){
 
  render(cam);
@@ -288,12 +333,12 @@ function draw(now){
 function zoom(v){cam.fov=clamp(cam.fov+v,.402,1.741);mark()}
 function bind(){
  initStyles();touches();
- $$('#tabs button').forEach((b,i)=>b.onclick=()=>i===3?visit(46):i===4?openCamera(0):visit(homes[i]));
+ $$('#tabs button').forEach((b,i)=>b.onclick=()=>i===3?visit(46):i===4?openCamera(0):i===5?visit(51):visit(homes[i]));
  $$('#mapTabs button').forEach((b,i)=>b.onclick=()=>mapPlan(i));
  $('#showMap').onclick=showMap;$('#day').onclick=()=>changeLight(0);$('#night').onclick=()=>changeLight(1);
  $('#helpButton').onclick=()=>{openStyles(false);turnOff();info.showModal()};
  for(const d of [explore,info]){
- d.querySelector('.close').onclick=()=>d.close();d.onclose=()=>canvas.focus({preventScroll:true});
+ d.querySelector('.close').onclick=()=>d.close();d.onclose=()=>{canvas.focus({preventScroll:true});mark()};
  d.addEventListener('click',e=>{let r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()})
  }
  const full=$('#full');
@@ -306,6 +351,7 @@ function bind(){
  if(explore.open||info.open){if(k==='KeyM'&&explore.open)explore.close();return}
  if(k==='Escape'&&!stylesMenu.hidden){openStyles(false);styleButton.focus();return}
  if(k==='Digit4'){visit(46);return}
+ if(k==='Digit6'){visit(51);return}
  if(k==='Digit5'){openCamera(0);return}
  if(cam.fixed&&k==='Escape'){closeCamera();return}
  if(cam.fixed&&['ArrowLeft','ArrowRight'].includes(k)&&e.target.tagName!=='SELECT'){openCamera((cam.lens+(k==='ArrowRight'?1:house.cameras.length-1))%house.cameras.length);return}

@@ -1,9 +1,9 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V5 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V6 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V5 uses a continuous ramp to the lower porch, narrower side strips and
+V6 keeps the ramp to the lower porch, narrower side strips and
 new joinery detailing based on IN.04. The driveway grade and property
 lines are visual estimates from A-102 and the exterior views. The
 bathroom door positions show open or pocketed leaves. Fixtures are
@@ -43,6 +43,7 @@ EXPLORE
 1 / 2 / 3          GF, GF-1 and GF-2
 4                  Outside, with five garden shortcuts
 5                  Camera views. Choose a name or use Previous and Next.
+6                  Roof terrace and equipment
 Esc                Leave a camera view and return to the same spot
 M                  Rooms & plan, including bathroom and kitchen shortcuts
 V                  Change the interior while keeping your position
@@ -67,6 +68,23 @@ garden and Zen garden each occupy a separate terrace. The lower approach
 and the MPR lawn connect below the study window. At the other level
 changes, use the house stairs or a garden shortcut. The internal doors
 are open or stowed for circulation. The sit-out is on GF-2.
+
+V6 WALKTHROUGH DETAILS
+
+In the entrance hall choose Reveal DB to swing the framed picture open.
+In the study or theatre, slide the acoustic partition and raise or lower
+the screen with the buttons beside the room name. Sound is not simulated.
+Return to the study side or open the partition to walk out.
+
+In Outside, select Front garden and then Ladder access. Walk forward
+toward the rungs or select Climb. On the roof choose Terrace ladder
+and walk toward the edge or select Descend. The garage terrace is
+also reachable from the Zen garden by its sloping side path.
+
+The V5 bay projections and inward-facing utility tap are retained.
+Roof equipment, parapets, pitch angles and the garden planting are
+interpretations of the review notes. Refer to construction drawings
+for exact dimensions and load or clearance requirements.
 
 SERVICES
 

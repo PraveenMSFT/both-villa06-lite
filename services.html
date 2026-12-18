@@ -18,7 +18,7 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 @media(max-width:850px){section{grid-template-columns:1fr}#chart,#rows{height:42vh;min-height:260px}article{padding:12px}#rows button{font-size:13px;padding:10px 3px}button,input,select{font-size:13px;padding:8px 11px}td,th{font-size:12px;padding:6px}main{padding:16px 3%}}
 </style>
 <main>
-<header><b>VILLA 06 &nbsp; / &nbsp; V5 Lite</b><a href="index.html">← Walkthrough</a></header>
+<header><b>VILLA 06 &nbsp; / &nbsp; V6 Lite</b><a href="index.html">← Walkthrough</a></header>
 <h1>Fittings &amp; services</h1>
 <p>Choose a floor and select a point on the plan or in the list. Heights are in metres above the local floor. Each row can include several switches and sockets on one plate.</p>
 <nav><button>GF</button><button>GF-1</button><button>GF-2</button><span id="source"></span></nav>
@@ -44,7 +44,7 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 </main>
 <script src="plan.js"></script><script src="symbols.js"></script>
 <script>
-const $=id=>document.getElementById(id),flo=y=>y===0?0:y< -4?2:1,fmt=v=>v.toFixed(2),nav=[...document.querySelectorAll('nav button')];
+const $=id=>document.getElementById(id),flo=y=>y>3?3:y===0?0:y< -4?2:1,fmt=v=>v.toFixed(2),nav=[...document.querySelectorAll('nav button')];
 const titles={light:'Ceiling & LED',wall:'Wall & mirror',power:'Power',data:'Network & ELV',fan:'Fans',air:'HVAC',box:'Panels & entry',extract:'Extract',switch:'Controls'};
 const colors={light:'#d69129',wall:'#d69129',power:'#934826',switch:'#753627',air:'#238682',fan:'#238682',extract:'#238682',data:'#48488e',box:'#48488e'};
 for(let k in titles)$('type').add(new Option(titles[k],k));

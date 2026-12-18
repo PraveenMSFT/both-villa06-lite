@@ -24,9 +24,18 @@ flat out int m,role,zone;
 uniform int theme;
 uniform vec3 eye,forward,up,right;
 uniform vec2 lens;
+uniform vec3 mechanics6;
 uniform float night;
 void main(){
  P=pos*.001; N=nor;uv=uv0/900.;int code=int(matType+.5);m=code%16;role=code/16;zone=int(areaId+.5);base=col;
+ if(zone==26){
+   float a=mechanics6.x*1.45;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
+   P.xz=vec2(-1.894,8.779)+r*(P.xz-vec2(-1.894,8.779));N.xz=r*N.xz;zone=0;
+ }else if(zone>=27&&zone<=29){
+   P.z+=(1.-mechanics6.y)*(2.407-.768*float(zone-27));zone=0;
+ }else if(zone==30){
+   P.y=mix(P.y,-3.935,mechanics6.z);zone=0;
+ }
  bool skip=(role==4&&(theme==1||theme==2))||((role==3||role==5||role==6)&&theme!=0)||(role>=7&&role<=9&&theme!=role-6);
  if(zone>=20&&zone<=24)skip=theme!=zone-20;if(zone==25)skip=false;if(skip){gl_Position=vec4(0.,0.,3.,1.);return;}
  lightColor=mix(day,dusk,night)*.01;
@@ -426,7 +435,7 @@ void main(){
 gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));
 gl.useProgram(pg);
 let loc=n=>gl.getUniformLocation(pg,n);
-let u={};for(let k of ['eye','night','theme','lens','size','right','forward','up'])u[k]=loc(k);
+let u={};for(let k of ['mechanics6','eye','night','theme','lens','size','right','forward','up'])u[k]=loc(k);
 const batches=new Map();
 render.upload=function(p,raw){
  const off=p.vertices*MODEL.stride,vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -457,8 +466,8 @@ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.SRC_ALPHA,gl.ON
 const {sin,cos,abs,tan}=Math;
 
 function render(cam,quality=1){
- let {x,z,yaw:a,pitch:p,night:night,fov}=cam,y=(cam.stair?.y??cam.floor)+1.536+(cam.eyeAdjust||0);
- if(!cam.stair&&!cam.fixed){
+ let {x,z,yaw:a,pitch:p,night:night,fov}=cam,y=(cam.ladder?.y??cam.stair?.y??cam.floor)+1.536+(cam.eyeAdjust||0);
+ if(!cam.ladder&&!cam.stair&&!cam.fixed){
  const span=t=>Math.max(0,Math.min(1,t));
  if(cam.floor===0){
  if(x< -6.36)y-=.36;
@@ -466,11 +475,11 @@ function render(cam,quality=1){
  else if(z>11.53&&x<.133)y-=.36*span(Math.max((z-12.77)/.8,(-x-2.09)/.35));
  else if(z>13.48&&x>=.13)y-=.36*span((z-13.48)/.763);
  }
- if(cam.floor===-3.15&&x<-4.16)y-=.083;
+ if(cam.floor===-3.15&&(x<-6.45||x<-4.16&&z>2.42||x< -2.2&&z< -3.8))y-=.093+.096*span((-z-1.86)/2.207);
  if(cam.floor===-1.65&&x>6.04)y-=.127;
  if(cam.floor===-6.3){
- if(x<-2.172)y-=.451*span(Math.max((.366-z)/.986,(-5.38-x)/.682))+(x>-6.459&&x< -2.171?1.0555*span((-6.394-z)/2.803):0);
- else if(z< -3.86&&x<-.08)y-=.117+.334*span((-x-.11)/.55);
+ if(x<-2.172)y-=.60*span((.376-z)/1.2)+.9065*span((-6.394-z)/2.803);
+ else if(z< -3.86&&x<-.08)y-=.117+.483*span((-x-.11)/1.086);
  else if(z< -5.49||x>4.3&&z<-1.853||x>5.29)y-=.117;
  }}
  let cap=MODEL.lite?820000:mobile?1390000:5190000;
@@ -480,7 +489,7 @@ function render(cam,quality=1){
  if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
  let Y=tan(fov/2)*Math.max(1,Math.min(1.35,h/w)),X=w/h*Y;
  let R=[cos(a),0,sin(a)],F=[sin(a)*cos(p),sin(p),-cos(a)*cos(p)],U=[-sin(a)*sin(p),cos(p),cos(a)*sin(p)];
- gl.uniform1i(u.theme,[0,4,1,2,3][cam.theme||0]);gl.uniform3f(u.eye,x,y,z);gl.uniform3fv(u.right,R);gl.uniform3fv(u.forward,F);gl.uniform3fv(u.up,U);gl.uniform1f(u.night,night);gl.uniform2f(u.lens,1/X,1/Y);gl.uniform2f(u.size,w,h);
+ gl.uniform3fv(u.mechanics6,mechanics.state);gl.uniform1i(u.theme,[0,4,1,2,3][cam.theme||0]);gl.uniform3f(u.eye,x,y,z);gl.uniform3fv(u.right,R);gl.uniform3fv(u.forward,F);gl.uniform3fv(u.up,U);gl.uniform1f(u.night,night);gl.uniform2f(u.lens,1/X,1/Y);gl.uniform2f(u.size,w,h);
  gl.clearColor(.777-.74*night,.854-.79*night,.92-.787*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  let fr=[F];for(let s of [-1,1]){fr.push(F.map((d,i)=>d*X+s*R[i]));fr.push(F.map((d,i)=>d*Y+s*U[i]))}
  let visible=[],alpha=[],last=null,active=[20,24,21,22,23][cam.theme||0];
