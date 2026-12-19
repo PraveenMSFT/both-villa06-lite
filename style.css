@@ -246,3 +246,11 @@ body #foot:has(#focus8:not([hidden])) #links{flex:0 1 auto;flex-wrap:nowrap;flex
  #foot #pick8{max-width:108px}#foot #act8{padding:8px 10px;min-width:60px;font-size:12px}
  #foot:has(#focus8:not([hidden])){max-width:calc(100vw - 168px)}
 }
+
+/* Limit the expanded terrace controls to a horizontal strip on small screens. */
+@media(max-width:1220px) {
+ .external #foot #links:has(>button:nth-child(10)) {flex-flow:row nowrap; justify-content:flex-start; overflow-x:auto; max-width:94vw; scrollbar-width:thin; scroll-snap-type:x proximity}
+}
+@media(max-height:490px) {
+ .external #foot #links:has(>button:nth-child(10)) {max-width:calc(100vw - 300px)}
+}

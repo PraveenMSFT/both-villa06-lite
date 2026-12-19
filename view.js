@@ -464,6 +464,23 @@ void main(){
  spec=.298;
  }else if(m==10){
  alpha=.085+.195*pow(1.-facing,2.);spec=.268;
+  }else if(m==12&&zone==25&&base.r>.586&&base.r<.617&&base.g<.317){
+ // Builder's exposed fired clay, 225 x 75 mm running bond. Fixed across styles.
+ vec2 st=q/vec2(.225,.075);
+ vec2 aa=max(vec2(.0002),.52*fwidth(st));
+ st.x+=.5*mod(floor(st.y),2.);
+ float ix=hash(floor(st)+vec2(.41,3.91));
+ vec2 gap=abs(fract(st+.5)-.5);
+ vec2 mortar=vec2(.017,.05);
+ vec2 joint=1.-smoothstep(mortar-aa,mortar+aa,gap+.007*fb(97.*q));
+ vec2 avg=mix(joint,2.*mortar,smoothstep(.075,.48,aa));
+ float line=max(avg.x,avg.y);
+ vec3 clay=mix(vec3(.54,.216,.119),vec3(.758,.383,.225),.12+.75*ix+.115*fb(q*8.));
+ float fleck=.135*noise(q*221.)+.131*fb(q*vec2(44.,123.))+.046*noise(q*494.);
+ albedo=mix(clay*(1.+fleck),vec3(.707,.602,.481)*(1.+.11*noise(q*153.)),line*.88);
+ vec2 bevel=1.-smoothstep(mortar+aa,mortar+aa+vec2(.008,.028),gap);
+ k-=.145*max(0.,max(bevel.x,bevel.y)-line)*(1.-smoothstep(.08,.32,aa.y));
+ spec=.026;
  }else if(m==12){
  vec2 t=q*vec2(2.51,5.86);t.x+=.5*mod(floor(t.y),2.);
  k+=.37*fb(q*10.)+.24*noise(q*110.)+.18*(hash(floor(t))-.5);
@@ -540,11 +557,15 @@ function render(cam,quality=1){
  else if(z>11.53&&x<.133)y-=.36*span(Math.max((z-12.77)/.8,(-x-2.09)/.35));
  else if(z>13.48&&x>=.13)y-=.36*span((z-13.48)/.763);
  }
- if(cam.floor===-3.15&&(x<-6.45||x<-4.16&&z>2.42||x< -2.2&&z< -3.8))y-=.093+.096*span((-z-1.86)/2.207);
+ if(cam.floor===-3.15&&(x<-6.45||x<-4.16&&z>2.42||x< -4.39&&z< -2.58||x< -2.2&&z< -3.8))y-=.093;
  if(cam.floor===-1.65&&x>6.04)y-=.127;
  if(cam.floor===-6.3){
- if(x<-2.172)y-=(x< -6.28?.60:x< -3.266&&z<.355?.60:.60*span((.376-z)/1.2))+.9065*span((-6.394-z)/2.803);
- else if(z< -3.86&&x<-.08)y-=.117+.483*span((-x-.11)/1.086);
+ if(x<-2.172)y-=(x< -6.28?.60:x< -3.266&&z<.355?.60:.60*span((.376-z)/1.2))+.800*span((-2.157-z)/7.04);
+ else if(z< -3.86&&x<-.08){
+  const drop=.80*span((-2.157-z)/7.04);
+  const t=span((-x-1.31)/.862)*span((z+6.58)/.32)*span((-5.095-z)/.285);
+  y-=.117+.483*span((-x-.11)/1.086)+drop*t;
+ }
  else if(z< -5.49||x>4.3&&z<-1.853||x>5.29)y-=.117;
  }}
  let cap=MODEL.lite?820000:mobile?1390000:5190000;

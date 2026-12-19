@@ -18,10 +18,10 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 @media(max-width:850px){section{grid-template-columns:1fr}#chart,#rows{height:42vh;min-height:260px}article{padding:12px}#rows button{font-size:13px;padding:10px 3px}button,input,select{font-size:13px;padding:8px 11px}td,th{font-size:12px;padding:6px}main{padding:16px 3%}}
 </style>
 <main>
-<header><b>VILLA 06 &nbsp; / &nbsp; V9 Lite</b><a href="index.html">← Walkthrough</a></header>
+<header><b>VILLA 06 &nbsp; / &nbsp; V11 Lite</b><a href="index.html">← Walkthrough</a></header>
 <h1>Fittings &amp; services</h1>
 <p>Choose a floor and select a point on the plan or in the list. Heights are in metres above the local floor. Each row can include several switches and sockets on one plate.</p>
-<nav><button>GF</button><button>GF-1</button><button>GF-2</button><span id="source"></span></nav>
+<nav><button>GF</button><button>GF-1</button><button>GF-2</button><button>Terrace</button><span id="source"></span></nav>
 <section>
 <article>
 <div class="row"><label><input type="checkbox" id="trace"> Electrical symbols</label><label><input type="checkbox" checked id="pins"> Model points</label><div><button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button> <button id="reset">Fit</button></div></div>
@@ -45,8 +45,8 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 <script src="plan.js"></script><script src="symbols.js"></script>
 <script>
 const $=id=>document.getElementById(id),flo=y=>y>3?3:y===0?0:y< -4?2:1,fmt=v=>v.toFixed(2),nav=[...document.querySelectorAll('nav button')];
-const titles={light:'Ceiling & LED',wall:'Wall & mirror',power:'Power',data:'Network & ELV',fan:'Fans',air:'HVAC',box:'Panels & entry',extract:'Extract',switch:'Controls'};
-const colors={light:'#d69129',wall:'#d69129',power:'#934826',switch:'#753627',air:'#238682',fan:'#238682',extract:'#238682',data:'#48488e',box:'#48488e'};
+const titles={light:'Ceiling & LED',wall:'Wall & mirror',power:'Power',data:'Network & ELV',fan:'Fans',water:'Water systems',air:'HVAC',box:'Panels & entry',extract:'Extract',switch:'Controls'};
+const colors={light:'#d69129',wall:'#d69129',power:'#934826',switch:'#753627',water:'#4275ae',air:'#238682',fan:'#238682',extract:'#238682',data:'#48488e',box:'#48488e'};
 for(let k in titles)$('type').add(new Option(titles[k],k));
 let f=0,sel=-1,scale=1,visible=[],vb,points=house.services.map((s,i)=>[i,...s]);
 function rect(x,z,u,v,fill,stroke='none',attr=''){return '<rect x="'+x*1000+'" y="'+z*1000+'" width="'+(u-x)*1000+'" height="'+(v-z)*1000+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="14" '+attr+'/>'}
@@ -61,13 +61,14 @@ function choose(i,scroll){
 function centre(x,z){let [a,b,w,h]=vb,c=$('chart'),sv=c.firstChild;let ratio=Math.min(sv.clientWidth/w,sv.clientHeight/h);
  c.scrollLeft=sv.clientWidth/2+(x*1000-a-w/2)*ratio-c.clientWidth/2;c.scrollTop=sv.clientHeight/2+(z*1000-b-h/2)*ratio-c.clientHeight/2}
 function plot(){
- vb=f===0?[-7500,-6650,14600,22900]:f===1?[-7730,-6370,14570,12550]:[-7900,-6700,15300,10030];
+ vb=f===3?[-7060,-2600,7600,5800]:f===0?[-7500,-6650,14600,22900]:f===1?[-7730,-6370,14570,12550]:[-7900,-6700,15300,10030];
  let s='<svg viewBox="'+vb.join(' ')+'" style="width:'+scale*100+'%;height:'+scale*100+'%">';
  for(let [y,x,z,u,v,m] of house.floors)if(flo(y)==f)s+=rect(x,z,u,v,'#fffefa','#d5d5cd');
  for(let [y,x,z,u,v,k] of house.obstacles)if(flo(y)==f)s+=rect(x,z,u,v,k?'#ece6da':'#75817b');
  for(let [y,n,x,z,u,v] of house.soffits)if(flo(y)==f)s+=rect(x,z,u,v,'#70ad9e44','#459f90','stroke-dasharray="90 40"');
  if(f===0)for(let z of [3.07,4.85])s+=rect(.38,z-.393,1.142,z+.393,'#a7dae6','#3984a2');
- if($('trace').checked)s+='<path fill="none" stroke="#1846c9" stroke-width="9" d="'+electricalTraces[f]+'"/>';
+ if(f===3)s+=rect(-5.468,-1.572,-.604,2.176,'#70ad9e33','#225f55','stroke-dasharray="90 40"')+'<text x="-5210" y="-1150" font-size="186" fill="#356258">Solar roof</text>';
+ if(f!==3&&$('trace').checked)s+='<path fill="none" stroke="#1846c9" stroke-width="9" d="'+electricalTraces[f]+'"/>';
  if($('pins').checked)for(let [i,y,k,x,z,h,name] of visible)s+='<circle class="marker" data-i="'+i+'" cx="'+x*1000+'" cy="'+z*1000+'" r="'+(scale>1?96:142)+'" fill="'+colors[k]+'" stroke="white" stroke-width="19"><title>'+name+'</title></circle>';
  if(sel>=0){let [i,y,k,x,z]=points[sel];s+='<circle pointer-events="none" cx="'+x*1000+'" cy="'+z*1000+'" r="218" stroke="#bc3d23" fill="none" stroke-width="47"/>'}
  $('chart').innerHTML=s+'</svg>';
@@ -76,7 +77,7 @@ function plot(){
 function refresh(){
  let key=$('find').value.toLowerCase(),k=$('type').value;
  visible=points.filter(q=>flo(q[1])===f&&(!k||q[2]===k)&&[q[6],q[7],titles[q[2]]].join(' ').toLowerCase().includes(key));
- $('source').textContent=['E1.03','E1.02','E1.01'][f]+'  ·  '+visible.length+' points';
+ $('source').textContent=['E1.03','E1.02','E1.01','Solar canopy and open deck'][f]+'  ·  '+visible.length+' points';
  let rows=$('rows');rows.innerHTML='';sel=-1;
  for(let [i,y,k,x,z,h,name,notes] of visible){
  let btn=document.createElement('button');btn.dataset.i=i;
@@ -84,7 +85,7 @@ function refresh(){
  }
  $('details').textContent=visible.length?'Select a point to see its coordinates.':'No matches. Try another floor or search term.';plot()
 }
-function tab(i){f=i;nav.forEach((b,j)=>b.classList.toggle('on',j===i));scale=1;$('find').value='';$('type').value='';refresh()}
+function tab(i){f=i;$('trace').disabled=f===3;nav.forEach((b,j)=>b.classList.toggle('on',j===i));scale=1;$('find').value='';$('type').value='';refresh()}
 nav.forEach((b,i)=>b.onclick=()=>tab(i));$('find').oninput=$('type').onchange=refresh;
 $('trace').onchange=$('pins').onchange=plot;
 function zoom(mult){scale=Math.min(10,Math.max(1,scale*mult));plot();if(sel>=0)centre(points[sel][3],points[sel][4])}

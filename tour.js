@@ -7,10 +7,10 @@ const groups=[
  [['Family living · half-landing',26,27,29,28],['Bedroom level',23,24,25],['Abhiraami’s suite',20,21,22],['Arundhati’s suite',17,18,19]],
  [['Study & cinema',30,31,32],['Lower landing',34,33,35]]
 ];
-groups[0].push(['Entrance & garden',36,37,38,39],['Kitchen & utility details',40,41,45]);
+groups[0].push(['Entrance & garden',36,37,38,39],['Kitchen & utility details',40,41,45,64]);
 groups[1].push(['Zen garden',42]);
 groups[2].push(['Porch & garden',43,44]);
-groups[3]=[['Roof terrace',51,52,53,54,55,56]];groups[0].push(['Outside',46,57]);groups[1].push(['Family garden',47],['Garage terrace',58]);groups[2].push(['Outside',49,50]);
+groups[3]=[['Roof terrace',51,52,53,63,59,62,60,54,55,56]];groups[0].push(['Outside',46,57]);groups[1].push(['Family garden',47],['Garage terrace',58,65]);groups[2].push(['Outside',49,61,50]);
 const styleNames=['Sapiens','Kerala / Bali','Mediterranean','Minimalist','Indian Rustic'];
 const stylesMenu=$('#stylesMenu'),styleButton=$('#stylesButton');
 function openStyles(show){
@@ -42,14 +42,14 @@ function initStyles(){
 }
 const nearby={
  6:[[40,'Breakfast counter'],[41,'Fridge & racks']],7:[[38,'Utility entrance'],[45,'Porch view']],
- 9:[[16,'Patio basin'],[39,'Garden steps']],15:[[16,'Patio basin']],16:[[15,'Powder room'],[39,'Garden steps']],
+ 64:[[9,'Dining'],[40,'Breakfast counter']],9:[[64,'Vacuum dock'],[16,'Patio basin'],[39,'Garden steps']],15:[[16,'Patio basin']],16:[[15,'Powder room'],[39,'Garden steps']],
  24:[[25,'Garden entry'],[42,'Zen garden']],25:[[42,'Zen garden'],[24,'Paludarium']],42:[[24,'Paludarium']],
  35:[[43,'Lower porch'],[44,'Lower garden']],43:[[35,'Sit-out'],[44,'Lower garden']],44:[[35,'Sit-out'],[43,'Lower porch']],
  36:[[37,'Upper porch'],[38,'Utility entrance']],37:[[36,'Entrance lobby'],[38,'Utility entrance']],38:[[45,'Porch view'],[7,'Utility']],45:[[37,'Upper porch'],[38,'Utility entrance']],
- 39:[[16,'Patio basin'],[9,'Dining']],40:[[41,'Fridge & racks'],[6,'Kitchen']],41:[[40,'Breakfast counter'],[7,'Utility']]
+ 364:[[9,'Dining'],[40,'Breakfast counter']],9:[[64,'Vacuum dock'],[16,'Patio basin'],[9,'Dining']],40:[[41,'Fridge & racks'],[6,'Kitchen']],41:[[40,'Breakfast counter'],[7,'Utility']]
 };
 const angles={
- 2:[[3.73,-1.358,2.41,-.788,-.134,1.337],[4.38,-1.568,4.866,-.313,-.015,1.544]],
+ 2:[[3.73,-1.358,2.41,-.788,-.134,1.337],[4.38,-1.568,4.866,-.313,-.015,1.544],[4.045,-.895,4.456,-1.69,-.42,1.5]],
  5:[[-4.882,9.988,-4.503,10.853,-.317,1.49],[-5.974,9.885,-5.789,11.243,.055,1.554]],
  19:[[3.73,-1.358,2.41,-.788,-.134,1.337],[4.468,-1.581,4.842,-.277,.025,1.57]],
  22:[[-1.136,-3.423,-1.957,-2.223,-.276,1.356],[-.854,-3.495,-.492,-2.284,.018,1.548]],
@@ -58,8 +58,8 @@ const angles={
 function focusBath(index,mode){release9();doorStep=null;
  let [x,z,tx,tz,pitch,fov]=angles[index][mode];
  turnOff();selected=index;activeName=stops[index][1];
- Object.assign(cam,{x,z,pitch,fov,yaw:Math.atan2(tx-x,z-tz),eyeAdjust:mode?-.18:-.184});
- $('#inspection').textContent=mode===0?'Countertop basin and western WC':index===2?'Rain shower, twin shoulder sprays and six body jets with six inline controls. The slim unit with a blue display controls the steam.':(index===19||index===22)?'Rain and shoulder showers, four body jets, hand shower, spout and six thermostatic controls':'Shower area with a glass partition';
+ Object.assign(cam,{x,z,pitch,fov,yaw:Math.atan2(tx-x,z-tz),eyeAdjust:mode===2?-.246:mode?-.18:-.184});
+ $('#inspection').textContent=mode===0?'Countertop basin and western WC':mode===2?'Steam outlet and mechanical thermostat in brushed bronze, opposite the shower':index===2?'Rain shower, twin shoulder sprays and six body jets with six inline controls. The steam station is on the opposite wall.':(index===19||index===22)?'Rain and shoulder showers, four body jets, hand shower, spout and six thermostatic controls':'Shower area with a glass partition';
  mark();update();canvas.focus({preventScroll:true})
 }
 function actuate(i){
@@ -78,7 +78,7 @@ function contextualLinks(){
   if(cam.floor===0&&(index===3||cam.x< -3.42&&cam.z<6.99&&cam.z>5.49))return [opt(5,'Raise leg rest','Lower leg rest'),[5,'Bathroom']];
   if(cam.floor===-3.15&&(index===17||index===18))return [opt(named.arunWear.id,'Slide wardrobe','Close wardrobe'),[18,'Dressing'],[19,'Bathroom']];
  }
- if(angles[index])return [[-1,'Basin & WC',index],[-2,index===2?'Jets & steam':index===19||index===22?'Rain & jets':'Shower',index]];
+ if(angles[index])return [[-1,'Basin & WC',index],[-2,index===2||index===19||index===22?'Rain & jets':'Shower',index],...(index===2?[[ -900,'Steam station',2]]:[])];
  if(cam.floor===0&&!cam.stair&&cam.z>6.9&&cam.z<9.59&&cam.x> -2.09&&cam.x<1.85)
   return [[-3,mechanics.target[0]?'Close picture':'Reveal DB'],...(nearby[index]||[])];
  if(cam.floor===-6.3&&cam.z<-.005&&(cam.x<1.80||cam.z<-1.861))
@@ -120,7 +120,7 @@ function sector(c){
  let {x,z,floor:y}=c;
  if(y===0&&((x<.13&&z>11.55)||(x>=.13&&x<3.59&&z>14.25)||(x>=3.59&&z>13.08)||(x>5.31&&z>7.4)||(x< -6.45&&z>5.45)||x>5.37&&z>5.5||x> -2.09&&x<.13&&z>9.6))return 0;
  if(y===-1.65&&x>4.86)return 1;
- if(y===-3.15&&(x< -4.16&&(z>2.42||x< -6.46)||x< -2.21&&z< -3.8))return 2;
+ if(y===-3.15&&(x< -4.16&&(z>2.42||x< -6.46)||x< -4.39&&z< -2.58||x< -2.21&&z< -3.8))return 2;
  if(y===-6.3){
  if(z< -5.53&&x>-.1||x>5.30||x>4.29&&z>0||x>4.31&&z< -1.87||x> -.5&&z< -4.73&&x<0)return 4;
  if(x< -2.18&&!(x> -6.283&&z>.372)||z< -3.89&&x<-.1)return 3
@@ -168,12 +168,13 @@ function externalControls(){
  }else if(cam.ladder){
  add('Climb',()=>ride(1));add('Descend',()=>ride(-1))
  }else if(mode===5){
- for(let i=51;i<=56;i++)add(stops[i][1],()=>visit(i),selected===i);
+ for(let i of groups[3][0].slice(1))add(stops[i][1],()=>visit(i),selected===i);
  if(ladder)add('Descend',()=>ride(-1))
  }else{
  gardenNames.forEach((name,i)=>add(name,()=>visit(outsideStops[i]),i===section));
  if(section===0)add(ladder?'Climb':'Ladder access',()=>ladder?ride(1):visit(57));
- if(section===2)add('Garage terrace',()=>visit(58),selected===58);
+ if(section===3||section===4)add('Pond steps & seating',()=>visit(61),selected===61);
+ if(section===2){add('Garage terrace',()=>visit(58),selected===58);add('Bay window walk',()=>visit(65),selected===65)}
  }
 }
 function touches(){
@@ -195,7 +196,7 @@ function touches(){
 
 function update(){
  refresh8();
- let mode=viewMode(),name=cam.fixed?house.cameras[cam.lens][0]:cam.ladder?'Terrace ladder':cam.stair?'Staircase':selected===57||selected===58?activeName:mode===3?gardenNames[sector(cam)]:selected>=0?activeName:locate(cam.floor,cam.x,cam.z);
+ let mode=viewMode(),name=cam.fixed?house.cameras[cam.lens][0]:cam.ladder?'Terrace ladder':cam.stair?'Staircase':selected===57||selected===58||selected===61||selected===65?activeName:mode===3?gardenNames[sector(cam)]:selected>=0?activeName:locate(cam.floor,cam.x,cam.z);
  let idTag=name+mode+cam.floor;
  if(lastLabel!==idTag){
  $('#room').textContent=name;
@@ -208,7 +209,7 @@ function update(){
  let localLinks=contextualLinks(),list=localLinks||linksFor(),id=String(list);
  if(id!==lastLink){
  stairLinks.innerHTML='';list.forEach(([i,t,room])=>{
- let b=document.createElement('button');b.innerHTML='<svg><use href="#'+(localLinks?'look':'steps')+'"/></svg>'+t;b.onclick=()=>i<=-3?actuate(-3-i):i<0?focusBath(room,-1-i):visit(i);stairLinks.append(b)});
+ let b=document.createElement('button');b.innerHTML='<svg><use href="#'+(localLinks?'look':'steps')+'"/></svg>'+t;b.onclick=()=>i===-900?focusBath(2,2):i<=-3?actuate(-3-i):i<0?focusBath(room,-1-i):visit(i);stairLinks.append(b)});
  lastLink=id
  }
  $('#guide').style.opacity=(list.length||stage)?'0':'1'
@@ -246,12 +247,12 @@ function mapPlan(f){
     let ci=house.cameras.findIndex(q=>q[0]+' camera'===name);
     svg+='<g class="camera" transform="translate('+X(x)+' '+Y(z)+')" data-cam="'+ci+'" role="button" tabindex="0" style="cursor:pointer"><title>'+name+'</title><circle r="8" fill="#753647" stroke="white"/><text y="3" font-size="9" fill="white" text-anchor="middle">'+(ci+1)+'</text></g>';continue;
    }
-   const col=({light:'#c27915',wall:'#c27915',air:'#007375',fan:'#388478',extract:'#388478',switch:'#7c4f36',power:'#7c4f36',data:'#485778',box:'#485778'})[what];
+   const col=({light:'#c27915',wall:'#c27915',water:'#4275ae',air:'#007375',fan:'#388478',extract:'#388478',switch:'#7c4f36',power:'#7c4f36',data:'#485778',box:'#485778'})[what];
    let shape=({light:'<circle r="3.25" fill="#f8ca68"/><path d="M-2 -2L2 2 M-2 2L2 -2"/>',
    wall:'<path d="M-3 0H3 M0 0V2"/><circle cy="3" r="2" fill="#ffce71"/>',
    fan:'<circle r="6"/><path d="M0 -5L0 0 4 2 M0 0L-4 2" stroke-width="1.8"/>',
    extract:'<circle r="3.5"/><path d="M0 -3V3 M-3 0H3"/>',
-   air:'<path d="M-9 0H9 M-9 2H9 M0 2V8 M-2 6L0 8 2 6" stroke-width="1.6"/>',
+   water:'<path d="M0 -5 Q-6 1 -3 4 Q0 7 3 4 Q6 1 0 -5Z"/>',air:'<path d="M-9 0H9 M-9 2H9 M0 2V8 M-2 6L0 8 2 6" stroke-width="1.6"/>',
    switch:'<rect x="-2" y=".3" width="4" height="3"/>',
    power:'<circle cy="2" r="2.6"/><path d="M-1 1V3 M1 1V3"/>',
    box:'<rect x="-3" y=".3" width="6" height="3.4"/>',
@@ -550,8 +551,8 @@ function start8(){
  $('#inspection').textContent='';tourUI();update();mark();canvas.focus({preventScroll:true})
 }
 function tripSegment(d,rec){
- let [name,k,v]=rec,yaw=cam.yaw,pitch=cam.pitch;
- d.detail='';
+ let [name,k,v,note]=rec,yaw=cam.yaw,pitch=cam.pitch;
+ d.detail=note||'';
  if(k==='frame')return frame9(d,v,yaw,pitch);
  if(k==='look'){
   let delta=wrap8(v[0]-yaw),turn=Math.max(.28,Math.abs(delta)/1.43,Math.abs(pitch-v[1])/.91);
@@ -586,10 +587,11 @@ function tripSegment(d,rec){
   return [lerp8(q[0],r[0],g),lerp8(q[1],r[1],g),g<.5?q:r,steps?lerp8(q[4],r[4],g):0]
  }
  function heading(s){
+  if(k==='pond'){let a=at(s);return Math.atan2(-1.052-a[0],a[1]+4.562)}
   let x=at(s-.115),z=at(s+Math.min(.56,total*.66));
   return Math.atan2(z[0]-x[0],x[1]-z[1])
  }
- let delta=wrap8(heading(0)-yaw),turn=Math.max(.145,Math.abs(delta)/1.56),pace=steps?.826:1.164,duration=total/pace+.38;
+ let delta=wrap8(heading(0)-yaw),turn=Math.max(.145,Math.abs(delta)/1.56),pace=steps?.826:k==="pond"?.686:1.164,duration=total/pace+.38;
  return {time:duration+turn,frame(t,dt){
   cam.fov=lerp8(fInitial,1.166,ease8(Math.min(1,t/.642)));
   let r=clamp((t-turn)/duration,0,1),e=Math.min(.175,.36/duration);
@@ -597,7 +599,7 @@ function tripSegment(d,rec){
   let [x,z,p,h]=at(l);
   cam.x=x;cam.z=z;cam.floor=steps?p[2]:f;
   cam.stair=steps&&p[3]!==null?{upper:p[3],y:h}:null;
-  let tilt=steps?(at(l+.47)[3]<at(l-.37)[3]?-.327:.041):-.127;
+  let tilt=k==='pond'?Math.atan2(-1.426+.483*clamp((-x-.11)/1.086,0,1),Math.hypot(x+1.052,z+4.562)):steps?(at(l+.47)[3]<at(l-.37)[3]?-.327:.041):-.127;
   if(t<=turn){let u=ease8(t/turn);cam.yaw=yaw+delta*u;cam.pitch=lerp8(pitch,tilt,u)}
   else{cam.yaw+=clamp(wrap8(heading(l)-cam.yaw)*(1-Math.exp(-dt*7.4)),-dt*2.275,dt*2.275);cam.pitch+=(tilt-cam.pitch)*(1-Math.exp(-dt*5))}
   cam.eyeAdjust=.014*Math.sin(l*8.34)*Math.sin(Math.PI*r);
@@ -743,6 +745,6 @@ try{
  pickStyle(clamp(Math.floor(+style||0),0,4));
  visit(index!==''&&stops[+index]?+index:8,true);changeLight(+night===1?1:0,true);
  render(cam);
- if(map==='camera')openCamera(Math.max(0,Math.min(10,Math.floor(+index||0))));if(map==='styles')openStyles(true);if(angles[selected]&&(map==='shower'||map==='basin'))focusBath(selected,map==='shower'?1:0);if(map==='map')showMap();if(map==='help')info.showModal();
+ if(map==='camera')openCamera(Math.max(0,Math.min(10,Math.floor(+index||0))));if(map==='styles')openStyles(true);if(angles[selected]&&(map==='shower'||map==='basin'||map==='steam'&&selected===2))focusBath(selected,map==='shower'?1:map==='steam'?2:0);if(map==='map')showMap();if(map==='help')info.showModal();
  requestAnimationFrame(()=>{let l=$('#loading');l.style.opacity=0;l.style.pointerEvents='none'});
 }catch(e){issue(e);console.error(e)}

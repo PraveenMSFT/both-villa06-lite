@@ -1,9 +1,9 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V9 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V11 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V9 keeps the ramp to the lower porch, narrower side strips and
+V11 keeps the ramp to the lower porch, narrower side strips and
 new joinery detailing based on IN.04. The driveway grade and property
 lines are visual estimates from A-102 and the exterior views. The
 bathroom doors start closed and can be opened from either side. Fixtures are
@@ -71,7 +71,26 @@ and the MPR lawn connect below the study window. At the other level
 changes, use the house stairs or a garden shortcut. Use Open door or Space
 to enter a room and Close door to shut it again. The sit-out is on GF-2.
 
-V9 WALKTHROUGH DETAILS
+V11 WALKTHROUGH DETAILS
+
+From the Zen garden select Bay window walk for the return above the
+lower porch. The plan and annotated views informed the shared roof,
+garden-side wall sections and sit-out steps. E1.01 gives a 1 in 8.8
+vehicle approach. The model uses a 7.04 m run from the porch apron to
+the lower gate and a drop of 0.80 m. The outer walkway width,
+porch edge, drive grading and planting are visual interpretations.
+
+The main porch holds two cars. The road edge is open and the kitchen
+has a planted screen. Camera 6 looks across the utility steps and jali.
+From Dining, choose Vacuum dock to see the appliance exit. Its base
+opens towards the breakfast aisle. The service cupboard above still
+faces the dining area. The vacuum is stationary.
+
+Choose Master bath, then Steam station for the outlet and rotary control
+on the wall opposite the shower. In the lower garden, Pond steps & seating
+shows the stone seats and the path between them and the water.
+The study and stair window sills sit 75 cm above their local floors.
+The exposed exterior brickwork uses the same fired clay in every theme.
 
 The action picker is at the bottom beside the view hints. If the row of
 shortcuts is wider than your screen, scroll it sideways. Choose an item
@@ -87,7 +106,7 @@ through the main door, passes through the kitchen and utility, circles
 the jali screen and comes back in through the dining patio. It visits
 the rooms and gardens, pauses by the lotus pond and returns to the main
 door. The last stretch goes around the upper garage and the parents'
-room to the terrace ladder, ending at the solar roof and western hills.
+suite to the terrace ladder, ending at the solar roof and western hills.
 The distant landscape is an illustration. The front and back glass
 guards sit about 305 mm in from the outer slab edges with trailing plants.
 The short cabinet and stepped cabinets follow the selected interior.
@@ -105,18 +124,22 @@ swing area if prompted. Doors stay open when you pass through. Turn back
 and choose Close door. A room shortcut takes you directly inside without
 changing the door. A sliding bank operates as one unit, with internal
 lighting coupled to opening. The kitchen seat and end cupboard operate
-separately. In the parents' room use the leg support action on the rocker.
+separately. In the parents' suite use the leg support action on the rocker.
 
 The entrance opens inwards with a keypad on the porch side. Bedroom and
 bath locations follow the interior concept where older sheets differ.
 Door handing at revised openings is inferred from furniture clearances.
+The lower landing opens directly to the study at the foot of the stairs.
 The study and theatre sliders meet at right angles, leaving the bathroom
 accessible outside the enclosure. In the study or theatre use the two
 actions to move the screens and projector. Use Reveal DB in the hall.
 
 Use Outside, Front garden, Ladder access, Climb to reach the roof manually.
-Use Terrace ladder, Descend for the return. The solar canopy, double heat
-pump arrangement and lotus pool are illustrative. Road sightlines and
+Use Terrace ladder, Descend for the return. The solar roof shelters two
+VRF compressors, the main water tank and the shower pressure pump. A
+single heat pump and smaller hot water tank sit on the open deck.
+Select Terrace on the services plan to see all six equipment positions.
+The canopy, lotus pool and rock seating are illustrative. Road sightlines and
 equipment clearances require actual site measurements to confirm. The
 vacuum bay draws on the Forbes Smartclean Blitz cleaning station.
 
