@@ -1,12 +1,12 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V6 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V9 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V6 keeps the ramp to the lower porch, narrower side strips and
+V9 keeps the ramp to the lower porch, narrower side strips and
 new joinery detailing based on IN.04. The driveway grade and property
 lines are visual estimates from A-102 and the exterior views. The
-bathroom door positions show open or pocketed leaves. Fixtures are
+bathroom doors start closed and can be opened from either side. Fixtures are
 adjusted to their supporting faces. The service view retains the
 source symbols for comparison.
 
@@ -40,6 +40,8 @@ There are no trackers or links to real cameras.
 
 EXPLORE
 
+T                  Guided walk, pause or resume
+Space              Operate a fitting or pause and resume the tour
 1 / 2 / 3          GF, GF-1 and GF-2
 4                  Outside, with five garden shortcuts
 5                  Camera views. Choose a name or use Previous and Next.
@@ -66,25 +68,58 @@ The active floor tracks your height. The level tabs are also shortcuts.
 The front, utility and dining exits share the same court. The family
 garden and Zen garden each occupy a separate terrace. The lower approach
 and the MPR lawn connect below the study window. At the other level
-changes, use the house stairs or a garden shortcut. The internal doors
-are open or stowed for circulation. The sit-out is on GF-2.
+changes, use the house stairs or a garden shortcut. Use Open door or Space
+to enter a room and Close door to shut it again. The sit-out is on GF-2.
 
-V6 WALKTHROUGH DETAILS
+V9 WALKTHROUGH DETAILS
 
-In the entrance hall choose Reveal DB to swing the framed picture open.
-In the study or theatre, slide the acoustic partition and raise or lower
-the screen with the buttons beside the room name. Sound is not simulated.
-Return to the study side or open the partition to walk out.
+The action picker is at the bottom beside the view hints. If the row of
+shortcuts is wider than your screen, scroll it sideways. Choose an item
+by name, then select Open or Close. The camera frames the item before it
+moves. You can interrupt automatic framing by walking or dragging.
 
-In Outside, select Front garden and then Ladder access. Walk forward
-toward the rungs or select Climb. On the roof choose Terrace ladder
-and walk toward the edge or select Descend. The garage terrace is
-also reachable from the Zen garden by its sloping side path.
+In the kitchen, try Fridge & racks, select Fridge loft in the bottom
+picker, and click Open. The guided tour moves multiple cabinet fronts in
+one view together. Manual mode lets you inspect an individual unit.
 
-The V5 bay projections and inward-facing utility tap are retained.
-Roof equipment, parapets, pitch angles and the garden planting are
-interpretations of the review notes. Refer to construction drawings
-for exact dimensions and load or clearance requirements.
+The 22-section tour runs for about 17 minutes at normal speed. It enters
+through the main door, passes through the kitchen and utility, circles
+the jali screen and comes back in through the dining patio. It visits
+the rooms and gardens, pauses by the lotus pond and returns to the main
+door. The last stretch goes around the upper garage and the parents'
+room to the terrace ladder, ending at the solar roof and western hills.
+The distant landscape is an illustration. The front and back glass
+guards sit about 305 mm in from the outer slab edges with trailing plants.
+The short cabinet and stepped cabinets follow the selected interior.
+The bank under the entire mid-landing has a plain utility finish.
+
+Tour (T) starts a continuous guided walk from the upper drive. It ends
+on the terrace. Pause to change lighting or style or drag to look around.
+Resume turns you back to the route. Use the speed button to cycle through
+1, 1.5, 2 and 0.75 times walking pace. Stop or Escape leaves you exactly
+where you are. The tour starts afresh with doors shut each time.
+
+Look at a door or cabinet. Click the action or press Space. If multiple
+fittings are in view, select one in the adjacent list. Step away from the
+swing area if prompted. Doors stay open when you pass through. Turn back
+and choose Close door. A room shortcut takes you directly inside without
+changing the door. A sliding bank operates as one unit, with internal
+lighting coupled to opening. The kitchen seat and end cupboard operate
+separately. In the parents' room use the leg support action on the rocker.
+
+The entrance opens inwards with a keypad on the porch side. Bedroom and
+bath locations follow the interior concept where older sheets differ.
+Door handing at revised openings is inferred from furniture clearances.
+The study and theatre sliders meet at right angles, leaving the bathroom
+accessible outside the enclosure. In the study or theatre use the two
+actions to move the screens and projector. Use Reveal DB in the hall.
+
+Use Outside, Front garden, Ladder access, Climb to reach the roof manually.
+Use Terrace ladder, Descend for the return. The solar canopy, double heat
+pump arrangement and lotus pool are illustrative. Road sightlines and
+equipment clearances require actual site measurements to confirm. The
+vacuum bay draws on the Forbes Smartclean Blitz cleaning station.
+
 
 SERVICES
 

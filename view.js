@@ -24,23 +24,54 @@ flat out int m,role,zone;
 uniform int theme;
 uniform vec3 eye,forward,up,right;
 uniform vec2 lens;
-uniform vec3 mechanics6;
+uniform vec4 transforms[221];uniform vec3 mechanics6;uniform vec4 fittings;
 uniform float night;
 void main(){
  P=pos*.001; N=nor;uv=uv0/900.;int code=int(matType+.5);m=code%16;role=code/16;zone=int(areaId+.5);base=col;
- if(zone==26){
+ float flood=0.;
+ if(zone>=35){
+  vec4 t=transforms[zone-35];
+  if(t.x< -2.){
+   flood=t.y;
+   if(base.r>.976&&base.g>.85) {base=mix(vec3(.329,.315,.287),vec3(1.,.927,.706),flood);if(flood>.4)m=9;}
+  }else{
+   mat2 r=mat2(t.x,t.y,-t.y,t.x);
+   P.xz=r*P.xz+t.zw;N.xz=r*N.xz;
+  }
+  zone=0;
+ }else if(zone==26){
    float a=mechanics6.x*1.45;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
-   P.xz=vec2(-1.894,8.779)+r*(P.xz-vec2(-1.894,8.779));N.xz=r*N.xz;zone=0;
- }else if(zone>=27&&zone<=29){
-   P.z+=(1.-mechanics6.y)*(2.407-.768*float(zone-27));zone=0;
+   P.xz=vec2(-1.894,8.152)+r*(P.xz-vec2(-1.894,8.152));N.xz=r*N.xz;zone=0;
+ }else if(zone==27){
+   P.z-=(1.-mechanics6.y)*.966;zone=25;
+ }else if(zone==28){
+   P.x+=(1.-mechanics6.y)*.874;zone=25;
  }else if(zone==30){
    P.y=mix(P.y,-3.935,mechanics6.z);zone=0;
+ }else if(zone==31){
+   P.x-=.328*fittings.x;zone=0;
+ }else if(zone==32){
+   float a=-1.43*fittings.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
+   vec2 h=vec2(3.018,10.35);P.xz=h+r*(P.xz-h);N.xz=r*N.xz;zone=0;
+ }else if(zone==33){
+   float a=1.195*fittings.z;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
+   vec2 h=vec2(-4.929,.451);P.xy=h+r*(P.xy-h);N.xy=r*N.xy;zone=0;
+ }else if(zone==34){
+   P.x-=.602*fittings.w;zone=25;
  }
  bool skip=(role==4&&(theme==1||theme==2))||((role==3||role==5||role==6)&&theme!=0)||(role>=7&&role<=9&&theme!=role-6);
  if(zone>=20&&zone<=24)skip=theme!=zone-20;if(zone==25)skip=false;if(skip){gl_Position=vec4(0.,0.,3.,1.);return;}
- lightColor=mix(day,dusk,night)*.01;
- vec3 dp=P-eye;float z=dot(dp,forward);
- gl_Position=vec4(dot(dp,right)*lens.x,dot(dp,up)*lens.y,1.00165*z-.078,z);
+ lightColor=mix(day,dusk,night)*.01+vec3(.92,.695,.437)*flood;
+ vec3 dp=P-eye;
+ if(zone==19){
+  // Horizon mesh is authored in compressed metres and projected at landscape distance.
+  const vec3 centre=vec3(-4.2,4.69,-2.92);
+  vec3 spanH=P-centre;
+  spanH.x*=1.46;
+  dp=centre-eye+spanH*47.;
+ }
+ float z=dot(dp,forward);
+ gl_Position=vec4(dot(dp,right)*lens.x,dot(dp,up)*lens.y,zone==19?.999994*z-.078:1.00165*z-.078,z);
 }`);
 compile(gl.FRAGMENT_SHADER,`
 precision highp float;precision highp int;
@@ -363,6 +394,39 @@ vec3 screen(vec2 u){
 }
 void main(){
  vec3 n=normalize(N),v=eye-P;float dist=length(v);v/=max(dist,.0001);
+  // West-facing ridges lie beyond the back road. Keep landscape finishes independent of the rooms.
+ if(zone==19){
+  vec2 t=vec2(P.x,P.y);
+  if(m==0){
+   vec2 d=vec2(P.x+8.6,P.y-9.48);
+   float band=1.-smoothstep(2.,16.,P.y);
+   float clouds=smoothstep(.032,.30,fb(t*vec2(.322,1.7))+fb(t*vec2(.9,3.75))*.42);
+   vec3 a=mix(vec3(.777,.854,.92),vec3(1.,.902,.763),band*.93);
+   a+=.16*clouds*(1.-smoothstep(8.,17.,P.y))*smoothstep(3.,6.,P.y);
+   a+=vec3(.209,.168,.077)*exp(-.136*dot(d,d));
+   a+=vec3(.35,.27,.2)*(1.-smoothstep(.497,.552,length(d)));
+   float star=step(.493,noise(floor(t*11.58)))*(1.-smoothstep(.018,.104,length(fract(t*11.58)-.5)));
+   vec3 b=mix(vec3(.037,.064,.13),vec3(.24,.241,.29),band*.97)+.038*clouds+.78*star;
+   b+=vec3(.669,.718,.773)*(1.-smoothstep(.391,.423,length(d)))+.096*exp(-.62*dot(d,d));
+   float k=1.-smoothstep(14.,24.,abs(P.x+3.));
+   fragColor=vec4(mix(mix(vec3(.777,.854,.92),vec3(.037,.064,.13),night),mix(a,b,night),k*(1.-smoothstep(14.,22.,P.y))),1.);
+  }else{
+   float dep=clamp((-P.z-16.)/14.,0.,1.);
+   float canopy=fb(t*vec2(18.,32.))+.38*fb(t*vec2(115.,133.));
+   float face=.58*N.x+.31*N.y+.45*fb(t*vec2(.96,.62));
+   float wash=clamp(.27+.65*dep-.08*face+.032*canopy,0.,1.);
+   vec3 a=mix(vec3(.09,.245,.178),vec3(.625,.718,.735),wash);
+   a+=vec3(.078,.099,.047)*(canopy+.76*face)*(1.31-dep);
+   a=mix(a,vec3(.721,.79,.779),(.25+.15*fb(t*vec2(.4,4.11)))*smoothstep(.67,2.36,uv.y*6.));
+   a+=vec3(.125,.089,.058)*exp(-.021*pow(abs(P.x+9.),2.))*dep;
+   a+=vec3(.037,.064,.076)*smoothstep(0.,1.,dep);
+   vec3 b=mix(vec3(.033,.08,.106),vec3(.176,.205,.249),.83*wash);
+   float haze9=smoothstep(15.,24.,abs(P.x+3.5));
+   fragColor=vec4(mix(mix(a,b,night),mix(vec3(.777,.854,.92),vec3(.037,.064,.13),night),haze9),1.);
+  }
+  return;
+ }
+
  float facing=abs(dot(n,v));
  vec2 q=abs(n.y)>.67?P.xz:(abs(n.x)>.68?P.zy:P.xy);
  vec3 albedo=base;float k=1.,spec=0.,alpha=1.;
@@ -435,7 +499,7 @@ void main(){
 gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pg));
 gl.useProgram(pg);
 let loc=n=>gl.getUniformLocation(pg,n);
-let u={};for(let k of ['mechanics6','eye','night','theme','lens','size','right','forward','up'])u[k]=loc(k);
+let u={pose:loc('transforms[0]')};for(let k of ['fittings','mechanics6','eye','night','theme','lens','size','right','forward','up'])u[k]=loc(k);
 const batches=new Map();
 render.upload=function(p,raw){
  const off=p.vertices*MODEL.stride,vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -470,7 +534,8 @@ function render(cam,quality=1){
  if(!cam.ladder&&!cam.stair&&!cam.fixed){
  const span=t=>Math.max(0,Math.min(1,t));
  if(cam.floor===0){
- if(x< -6.36)y-=.36;
+ if(z>=13.057&&x>3.46&&x<5.51)y-=.36*span((z-13.41)/.935);
+ else if(x< -6.36)y-=.36;
  else if(x>5.29&&z<13.08)y-=z>7.44&&z<9.608?.23*span((x-5.29)/.74):.36;
  else if(z>11.53&&x<.133)y-=.36*span(Math.max((z-12.77)/.8,(-x-2.09)/.35));
  else if(z>13.48&&x>=.13)y-=.36*span((z-13.48)/.763);
@@ -478,7 +543,7 @@ function render(cam,quality=1){
  if(cam.floor===-3.15&&(x<-6.45||x<-4.16&&z>2.42||x< -2.2&&z< -3.8))y-=.093+.096*span((-z-1.86)/2.207);
  if(cam.floor===-1.65&&x>6.04)y-=.127;
  if(cam.floor===-6.3){
- if(x<-2.172)y-=.60*span((.376-z)/1.2)+.9065*span((-6.394-z)/2.803);
+ if(x<-2.172)y-=(x< -6.28?.60:x< -3.266&&z<.355?.60:.60*span((.376-z)/1.2))+.9065*span((-6.394-z)/2.803);
  else if(z< -3.86&&x<-.08)y-=.117+.483*span((-x-.11)/1.086);
  else if(z< -5.49||x>4.3&&z<-1.853||x>5.29)y-=.117;
  }}
@@ -489,7 +554,7 @@ function render(cam,quality=1){
  if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}
  let Y=tan(fov/2)*Math.max(1,Math.min(1.35,h/w)),X=w/h*Y;
  let R=[cos(a),0,sin(a)],F=[sin(a)*cos(p),sin(p),-cos(a)*cos(p)],U=[-sin(a)*sin(p),cos(p),cos(a)*sin(p)];
- gl.uniform3fv(u.mechanics6,mechanics.state);gl.uniform1i(u.theme,[0,4,1,2,3][cam.theme||0]);gl.uniform3f(u.eye,x,y,z);gl.uniform3fv(u.right,R);gl.uniform3fv(u.forward,F);gl.uniform3fv(u.up,U);gl.uniform1f(u.night,night);gl.uniform2f(u.lens,1/X,1/Y);gl.uniform2f(u.size,w,h);
+ gl.uniform4fv(u.pose,pose8(mechanics.state));gl.uniform3fv(u.mechanics6,mechanics.state.slice(0,3));gl.uniform4f(u.fittings,mechanics.state[3]||0,mechanics.state[4]||0,mechanics.state[5]||0,mechanics.state[6]||0);gl.uniform1i(u.theme,[0,4,1,2,3][cam.theme||0]);gl.uniform3f(u.eye,x,y,z);gl.uniform3fv(u.right,R);gl.uniform3fv(u.forward,F);gl.uniform3fv(u.up,U);gl.uniform1f(u.night,night);gl.uniform2f(u.lens,1/X,1/Y);gl.uniform2f(u.size,w,h);
  gl.clearColor(.777-.74*night,.854-.79*night,.92-.787*night,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  let fr=[F];for(let s of [-1,1]){fr.push(F.map((d,i)=>d*X+s*R[i]));fr.push(F.map((d,i)=>d*Y+s*U[i]))}
  let visible=[],alpha=[],last=null,active=[20,24,21,22,23][cam.theme||0];
@@ -498,7 +563,7 @@ function render(cam,quality=1){
  if(pack.group<0){alpha.push([pack,batch]);continue}
  for(let cell of pack.cells){
  let [idx,len,u,v,w,dx,dy,dz]=cell;u-=x;v-=y;w-=z;
- if(fr.some(([a,b,c])=>u*a+v*b+w*c+abs(a)*dx+abs(b)*dy+abs(c)*dz<-.01))continue;
+ if(w+z-dz> -16.24&&fr.some(([a,b,c])=>u*a+v*b+w*c+abs(a)*dx+abs(b)*dy+abs(c)*dz<-.01))continue;
  visible.push([u*u+v*v+w*w,idx,len,batch.vao])
  }}
  visible.sort((a,b)=>a[0]-b[0]);
