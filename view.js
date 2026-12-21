@@ -152,8 +152,8 @@ void dress(inout vec3 c,inout float k,inout float sp,vec2 q,vec3 n){
  if(field||runner){
    k=1.;
    if(med){
-    bool patterned=runner||((zone==5||P.x>4.01&&P.z>7.4)&&P.z>7.4);
-    bool yellow=!runner&&(zone==1||zone==4||base.r>.55||abs(P.z-5.82)<.325);
+    bool patterned=runner||(zone==5||base.r>.66&&base.g<.34&&zone==0);
+    bool yellow=!runner&&(zone==1||zone==4||base.r>.55);
     vec2 tile=q*(yellow?vec2(1.613,1.613):vec2(1.145,1.609));
     vec3 kota=vec3(.386,.467,.455),sand=vec3(.853,.667,.369);
     c=yellow?sand:kota;
@@ -207,10 +207,9 @@ void dress(inout vec3 c,inout float k,inout float sp,vec2 q,vec3 n){
  }else if(m==1&&base.r>.845){
   c=med?vec3(.947,.94,.862):modern?vec3(.943,.958,.948):vec3(.886,.817,.696);
   if(wall){
-   bool feature=(zone==0&&((n.z<-.61&&P.z>5.2&&P.z<5.63)||(n.z<-.61&&P.z>2.19&&P.z<2.63)||(n.x<-.64&&P.x>3.81&&P.z<8.22)))||
-   (zone>0&&zone<4&&n.x>.65&&P.z<2.43);
+   bool feature=distance(base,vec3(227.,213.,186.)/255.)<.0018;
    if(feature)c=mix(c,ac,med?.434:modern?.24:.253);
-   if(farm&&zone==0&&n.z<-.64&&((P.z>2.27&&P.z<2.56)||(P.z>5.312&&P.z<5.569&&P.y<.02))){
+   if(farm&&zone==0&&feature&&n.z<-.64){
     c=masonry(q);k=1.;
    }else if(med){k=1.+.105*fb(q*3.)+.106*fb(q*14.)+.05*noise(q*239.);}
    else if(modern)k=1.+.03*noise(q*129.);
@@ -305,10 +304,33 @@ vec3 painting(vec2 u,int v,vec3 ac){
 void finish(inout vec3 col,inout float k,inout float sp,vec2 q,vec3 n){
  bool tropical=theme==4,modern=theme==2,med=theme==1,craft=theme==3;
  vec3 ac=accent(zone);
- if(role==15||zone>=20||role==13)return;
+ // Pearl grass and hand-cleft garden surfaces use exterior coordinates.
+ // Handle role 12 before the general exterior bypass (zone 25).
  if(role==12){
- if(m==1&&base.g>base.r){k=1.+.518*fb(q*5.)+.474*noise(q*211.)+.26*fb(q*49.);}
- return;}
+   if(m==1 && base.g>base.r+.032 && base.g>base.b+.065 && n.y>.7){
+     vec2 p=P.xz;
+     float cover=fb(p*3.3);
+     vec2 r=vec2(.82*p.x+.572*p.y,-.572*p.x+.82*p.y);
+     float blades=.48*noise(r*vec2(229.,62.))+.31*noise(p*vec2(74.,241.))+.30*noise(r*vec2(66.,285.));
+     float clump=noise(r*41.)+.44*noise(p*121.);
+     col=mix(vec3(.206,.355,.142),vec3(.476,.606,.232),clamp(.52+cover+.27*clump,0.,1.));
+     k=1.+.35*cover+.26*clump+.97*blades;
+     // Rounded blades at close range, fading before their pixel footprint aliases.
+     vec2 s=r*53.+.45*vec2(noise(r*9.),noise(p*13.));
+     float nearMask=1.-smoothstep(.156,.69,length(fwidth(s)));
+     vec2 tuft=fract(s)-.5;
+     float left=hash(floor(s))-.5;
+     tuft.x+=tuft.y*left*2.;
+     float blade=1.-smoothstep(.62,1.,length(tuft*vec2(7.3,2.6)));
+     k+=nearMask*blade*(.266+.512*left);
+   }else if(m==1&&zone==25&&base.r>.31&&base.r<.82&&abs(base.r-base.g)<.127){
+     // Coarse speckle with no geometric tile joints.
+     k=1.+.175*fb(q*16.)+.19*noise(q*93.)+.28*noise(q*336.);
+   }
+   return;
+ }
+ if(role==15||zone>=20||role==13)return;
+
  if(m==8&&distance(base,vec3(.655,.463,.278))<.015){col=base;k=1.19+.283*noise(q*vec2(21.,514.));sp=.29;return;}
  if(m==8&&distance(base,vec3(.737,.765,.773))<.018){col=base;k=1.105+.186*noise(q*vec2(18.,526.));sp=.37;return;}
  if(m==3&&role==0&&P.x>.02&&P.x<4.26&&P.z>0.&&P.z<2.35&&n.y>.8){
@@ -337,14 +359,14 @@ void finish(inout vec3 col,inout float k,inout float sp,vec2 q,vec3 n){
  }
  if(m==1&&base.r>.845){
  if(abs(n.y)>.5){col=swatch(vec3(.922,.898,.835),vec3(.924,.869,.753),vec3(.999,.986,.923),vec3(.952,.951,.936),vec3(.91,.819,.659));return;}
- bool feature=(zone>=1&&zone<=3&&n.x>.8)||(n.z<-.72&&P.z>5.25&&P.z<5.58)||(n.z<-.72&&P.z>2.17&&P.z<2.549)||(n.x<-.74&&P.x>3.82&&P.z>6.&&P.z<8.2);
+ bool feature=distance(base,vec3(227.,213.,186.)/255.)<.0018;
  vec3 field=swatch(vec3(.933,.893,.796),vec3(.896,.816,.671),vec3(.993,.977,.914),vec3(.871,.866,.842),vec3(.817,.641,.451));
  if(tropical)ac=vec3(.263,.389,.211);
  if(med)ac=vec3(.126,.383,.636);
  if(modern)ac=vec3(.548,.565,.54);
  if(craft)ac=vec3(.634,.24,.124);
  col=feature?mix(field,ac,theme==0?.49:modern?.476:.71):field;
- if(tropical&&feature&&P.y<.05&&zone==0){col=masonry(q)*vec3(1.08,.68,.55);}
+ if(tropical&&feature&&zone==0){col=masonry(q)*vec3(1.08,.68,.55);}
  k=1.+(modern?.057:craft?.374:.222)*fb(q*4.)+(craft?.293:.128)*noise(q*213.);
  return;
  }
@@ -487,7 +509,8 @@ void main(){
  k-=.34*edge(t,.011);
  }else if(m>=11&&m<15){albedo=art(uv,m);k+=.164*noise(uv*227.);
  }else if(m==15){albedo=screen(uv);}
- if(role!=15&&zone<20)dress(albedo,k,spec,q,n);finish(albedo,k,spec,q,n);
+ bool veneer12=m==2&&(distance(base,vec3(36.,29.,24.)/255.)<.0018||distance(base,vec3(22.,19.,15.)/255.)<.0018);
+ if(!veneer12){if(role!=15&&zone<20)dress(albedo,k,spec,q,n);finish(albedo,k,spec,q,n);}
  vec3 light=lightColor;
  if(zone<20&&role!=12&&(theme==1||theme==2))light*=mix(vec3(.92,.949,.962),vec3(.967,1.013,1.044),night);
  if(m==6)light*=vec3(.71,.779,.682);

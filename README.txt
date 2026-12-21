@@ -1,14 +1,16 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V11 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V12 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V11 keeps the ramp to the lower porch, narrower side strips and
-new joinery detailing based on IN.04. The driveway grade and property
-lines are visual estimates from A-102 and the exterior views. The
-bathroom doors start closed and can be opened from either side. Fixtures are
-adjusted to their supporting faces. The service view retains the
-source symbols for comparison.
+V12 separates the front drive, entry walk, lawn, guest bay, wash pad
+and stepped planting. Visit Front garden, Utility entrance, Pond steps
+& seating and Zen garden to inspect the new outdoor routes. The guided
+walk visits the foot tap and the planting outside the kitchen.
+
+The shared walls, ceiling returns and stair enclosures use a single
+finish per exposed face. The service plan retains separate electrical
+points at paired lamps. A shared fitting houses both lenses.
 
 OPEN ON A COMPUTER
 
@@ -71,7 +73,7 @@ and the MPR lawn connect below the study window. At the other level
 changes, use the house stairs or a garden shortcut. Use Open door or Space
 to enter a room and Close door to shut it again. The sit-out is on GF-2.
 
-V11 WALKTHROUGH DETAILS
+V12 WALKTHROUGH DETAILS
 
 From the Zen garden select Bay window walk for the return above the
 lower porch. The plan and annotated views informed the shared roof,
