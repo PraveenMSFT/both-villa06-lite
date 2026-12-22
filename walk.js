@@ -25,6 +25,10 @@ function doorHits(a,t,x,z,r=.132){
 function doors8(y,x,z,r){
  for(let a of doorList)if(a.f===y&&Math.abs(a.x-x)<a.w+.31&&Math.abs(a.z-z)<a.w+.31){
   let p=mechanics.state[a.id];
+  if(a.gate&&p!==mechanics.target[a.id]){
+   // Hold the clear area of a moving gate during the whole transition.
+   for(let n=0;n<=24;n++)if(doorHits(a,n/24,x,z,r))return true
+  }
   if(doorHits(a,p,x,z,r)||p!==mechanics.target[a.id]&&doorHits(a,mechanics.target[a.id],x,z,r))return true
  }
  return false
@@ -33,8 +37,21 @@ function pose8(state){
  let m=new Float32Array(4*221);
  for(let j=0;j<house.rigs.length;j++){
   let [id,k,x,z,t,room]=house.rigs[j],p=state[id]||0;
+  if(k===5||k===6){
+   // Local motion of a sliding lock bolt precedes the swing. On closing it extends only after docking.
+   let u=Math.min(1,p/.22),v=Math.max(0,(p-.22)/.78);
+   let turn=t*v*v*(3-2*v),c=Math.cos(turn),s=Math.sin(turn);
+   let r=k===6?-.055*u*u*(3-2*u):0,dx=(house.rigs[j][6]||0)*r,dz=(house.rigs[j][7]||0)*r;
+   m.set([c,s,x-c*(x-dx)+s*(z-dz),z-s*(x-dx)-c*(z-dz)],4*j);continue
+  }
   p=p*p*(3-2*p);
-  if(k===2)m.set([-3,p,0,0],4*j);
+  if(k===3)m.set([-4,p,0,0],4*j);
+  else if(k===4){
+    // Only dispatch when the shutter has cleared the lidar. Reverse this for docking.
+    let q=Math.max(0,Math.min(1,(p-.32)/.68));q=q*q*(3-2*q);
+    m.set([1,0,x*q,z*q],4*j)
+  }
+  else if(k===2)m.set([-3,p,0,0],4*j);
   else if(k===1){
    let c=Math.cos(p*t),s=Math.sin(p*t);m.set([c,s,x-c*x+s*z,z-s*x-c*z],4*j)
   }else m.set([1,0,x*p,z*p],4*j)
@@ -49,8 +66,8 @@ function allowed(y,x,z,r=.132){
   if((Math.abs(x-.028)<.047+r&&z> -2.90-r&&z< -1.803+r)||(Math.abs(z+1.824)<.045+r&&x>-.03-r&&x<1.015+r))return false
  }
  if(y===0&&extent(0)>.03&&x< -1.19+r&&x> -2&&z>7.913-r&&z<8.223+r)return false;
- if(y===0&&extent(3)>.03&&inside(x,z,2.65-r,9.539-r,3.045+r,10.371+r))return false;
- if(y===0&&extent(4)>.03&&inside(x,z,2.69-r,9.99-r,3.045+r,10.39+r))return false;
+ if(y===0&&extent(3)>.03&&inside(x,z,2.66-r,9.801-r,3.045+r,10.39+r))return false;
+ if(y===0&&extent(4)>.03&&inside(x,z,2.745-r,9.51-r,3.045+r,9.80+r))return false;
  // Distinguish the low cabinet aisle from the stair trigger beside it.
  if(y===-6.3&&x>-.01-r&&x<4.36&&z>-.01-r&&!(z>.073+r&&z<1.15-r&&x<3.066-r))return false;
  if(y===-6.3&&x< -6.245+r&&z>.362-r&&x> -6.314-r)return false;
@@ -66,16 +83,40 @@ function allowed(y,x,z,r=.132){
 }
 function locate(y,x,z){let p=areas[levels.indexOf(y)].names.find(q=>inside(x,z,q[2],q[3],q[4],q[5]));return p?p[1]:['Upper gallery','Half-landing','Bedroom landing','Lower landing','Roof terrace'][levels.indexOf(y)]}
 const runSide=z=>z>.195&&z<.956?1:z>1.41&&z<2.155?2:0;
+
+// Shared centreline for the animated climb, manual walking, reverse travel
+// and the timeline. Distances follow the rise and run, then a tangent arc.
+const climb14={rise:3.51,run:2.18,approach:.234,x:-7.13,z:9.135,entry:-6.169,deck:6.303,r:.33};
+climb14.flight=Math.hypot(climb14.rise,climb14.run);
+climb14.bend=climb14.approach+climb14.flight+.088;
+climb14.length=climb14.bend+climb14.r*Math.PI/2+.631;
+function onClimb14(c,d,face=false){
+ const a=climb14;
+ d=Math.min(a.length,Math.max(0,d));
+ const f=Math.max(0,Math.min(1,(d-a.approach)/a.flight));
+ const t=Math.max(0,Math.min(Math.PI/2,(d-a.bend)/a.r));
+ const straight=Math.max(0,d-a.bend-a.r*Math.PI/2);
+ const p=d/a.length;
+ c.z=a.z-Math.min(d,a.approach)-a.run*f-Math.min(.088,Math.max(0,d-a.approach-a.flight))-a.r*Math.sin(t);
+ c.x=a.x+a.r*(1-Math.cos(t))+straight;
+ c.floor=f<.5?0:3.15;
+ if(face&&Number.isFinite(c.yaw))c.yaw+=t-(c.ladder?.turn??(d>a.bend?Math.PI/2:0));
+ c.ladder=p>0&&p<1?{p,y:-.36+a.rise*f,turn:t}:null;
+ if(!c.ladder){c.x=p?a.entry:a.x;c.z=p?a.deck:a.z}
+ return t
+}
 function advance(c,x,z){
  if(c.fixed)return;
- if(c.ladder||(!c.stair&&z>=6.035&&z<=6.571&&(
-  c.floor===0&&x>=-7.08&&c.x< -7.08 || c.floor===3.15&&x<=-6.17&&c.x> -6.17))){
-  let p=Math.max(0,Math.min(1,(c.ladder?.p??(c.floor===0?0:1))+(x-c.x)/3.88));
-  c.z=6.303;c.x=-7.08+.12*p+.79*Math.max(0,(p-.83)/.17);
-  c.floor=p<.5?0:3.15;
-  c.ladder=(p>0&&p<1)?{p,y:-.36+3.51*Math.min(1,p/.915)}:null;
-  if(!c.ladder)c.x=p?-6.169:-7.081;
-  return
+ const a14=climb14;
+ if(c.ladder){
+   const t=c.ladder.turn;
+   onClimb14(c,c.ladder.p*a14.length+(x-c.x)*Math.sin(t)-(z-c.z)*Math.cos(t),true);return
+ }
+ if(!c.stair&&c.floor===0&&Math.abs(x-a14.x)<.251&&z<a14.z&&c.z>=a14.z){
+   onClimb14(c,a14.z-z,true);return
+ }
+ if(!c.stair&&c.floor===3.15&&Math.abs(z-a14.deck)<.241&&x<a14.entry&&c.x>=a14.entry){
+   onClimb14(c,a14.length+x-a14.entry,true);return
  }
  let upper=c.stair?.upper, side=runSide(z);
  if(upper===undefined){

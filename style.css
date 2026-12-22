@@ -201,8 +201,8 @@ h1{font:normal 30px Georgia,serif;margin:4px 0 0;letter-spacing:-.5px}
 #trip8{bottom:max(21px,env(safe-area-inset-bottom));padding:14px 15px 16px 21px;justify-content:space-between;min-width:min(485px,96vw);overflow:hidden;gap:20px}
 #trip8 small,#stage8,#detail8{display:block}#trip8 small{font-size:9px;letter-spacing:1.7px;font-weight:700;color:#825031}
 #stage8{font:20px Georgia,serif;margin:4px 0 0}#detail8{font-size:12px;line-height:17px;color:#4c6457}
-.track8{position:absolute;bottom:0;left:0;width:100%;height:4px;background:#cacbc0}
-#bar8{background:#bc7445;height:100%;transition:width .4s}
+
+
 .tripControls{display:flex;gap:2px}#stop8{color:#87472d}
 @media(max-width:1060px){#tabs button{padding:0 7px;font-size:12px;min-width:0}.brand{display:none}}
 @media(max-width:760px){#tabs button{padding:0 6px;font-size:11px;min-width:0}#start8 svg{display:none}}
@@ -253,4 +253,45 @@ body #foot:has(#focus8:not([hidden])) #links{flex:0 1 auto;flex-wrap:nowrap;flex
 }
 @media(max-height:490px) {
  .external #foot #links:has(>button:nth-child(10)) {max-width:calc(100vw - 300px)}
+}
+
+
+/* Keep the thumb target separate from the speed, pause and stop buttons. */
+#trip8{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;width:min(554px,95vw);padding:12px 16px 2px;gap:1px 13px;overflow:visible;max-height:none}
+#trip8>div:first-child{min-width:0}
+#trip8 #stage8,#trip8 #detail8{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#trip8 #detail8{min-height:17px}
+#trip8 #speed8{min-width:56px}#trip8 #hold8{min-width:82px}
+.time13{grid-column:1/-1;display:grid;grid-template-columns:35px minmax(0,1fr) 35px;align-items:center;gap:10px;font:600 11px/1 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;color:#476458}
+#total13{text-align:right}
+.track13{position:relative;height:35px}
+.line13{position:absolute;left:0;right:0;top:50%;height:5px;transform:translateY(-50%);border-radius:8px;background:#cdd5c9;pointer-events:none}
+#bar8{position:absolute;left:0;top:0;height:100%;border-radius:inherit;background:#b46b3f}
+#thumb13{position:absolute;height:15px;width:15px;top:50%;transform:translate(-50%,-50%);background:var(--pine);border:2px solid #fffaf0;border-radius:50%;box-shadow:0 1px 5px #1433296e}
+#ticks13 i{position:absolute;height:100%;width:1px;background:#fffdf3df;top:0}
+#seek13{appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:none;position:absolute;left:-7px;top:0;width:calc(100% + 14px);height:100%;margin:0;opacity:0}
+#seek13::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:100%}
+#seek13::-moz-range-thumb{width:14px;height:100%;border:none}
+.track13:has(#seek13:focus-visible) .line13{outline:2px solid #9a582e;outline-offset:5px}
+.track13:hover #thumb13,.track13:focus-within #thumb13{background:#99532f}
+#keys13{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#preview13{pointer-events:none;position:absolute;bottom:calc(100% + 7px);border:1px solid #f5f0d747;box-shadow:0 2px 10px #061a1533;background:#173c32f5;color:#fffdf4;padding:8px 13px;border-radius:12px;font:600 12px/1.32 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;max-width:100%;width:max-content;text-align:center;overflow-wrap:anywhere}
+#preview13[hidden]{display:none}
+@media(pointer:coarse){.track13{height:42px}#thumb13{height:17px;width:17px}}
+@media(max-width:540px){
+ #trip8{padding:9px 12px 1px;column-gap:4px}
+ #trip8 #speed8{min-width:41px}#trip8 #hold8{min-width:62px}
+ #trip8 #stage8{font-size:16px;white-space:normal;line-height:1.09}
+ .time13{gap:6px}
+}
+@media(max-width:390px){
+ #trip8 #stage8{font-size:15px}#trip8 #detail8{min-height:14px}
+ #trip8 #speed8{min-width:39px}#trip8 #hold8{min-width:57px}
+}
+@media(max-height:490px){
+ #trip8{padding:6px 11px 0;gap:0 5px;bottom:max(6px,env(safe-area-inset-bottom))}
+ #trip8 #stage8{margin:0;font-size:16px}
+ #trip8 #detail8{line-height:14px;min-height:14px}
+ .track13{height:32px}
+ #preview13{bottom:calc(100% + 4px);padding:5px 10px}
 }

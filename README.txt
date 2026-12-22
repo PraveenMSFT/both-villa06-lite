@@ -1,16 +1,28 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V12 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V14 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V12 separates the front drive, entry walk, lawn, guest bay, wash pad
-and stepped planting. Visit Front garden, Utility entrance, Pond steps
-& seating and Zen garden to inspect the new outdoor routes. The guided
-walk visits the foot tap and the planting outside the kitchen.
+V14   /   THINGS TO TRY
 
-The shared walls, ceiling returns and stair enclosures use a single
-finish per exposed face. The service plan retains separate electrical
-points at paired lamps. A shared fitting houses both lenses.
+Choose Dining patio, face the basin and change interior styles. Each
+theme has its own stone bowl, counter treatment and mirror. Look for
+the matching tropical planting through to the Balinese Garden.
+
+From the Balinese Garden follow the guarded path beside Abhiraami’s
+suite. Face either end gate. Use Unlock & open or press Space. After
+crossing, turn back and select Close & lock. The same controls work
+at the glazed terrace gate. Each gate stays open until you close it.
+The tour operates the latches and leaves, including when you rewind.
+
+The entrance bench has a fired-clay base, ventilated dark walnut doors
+and a beige cushion. The new paired recesses are diagonally offset. Look
+for the flowering screen above the cylinder cupboard and follow the
+curved balcony rail to the wall beside the parents’ window.
+
+The LPG bay, climb, railings, gate latches and terrace screen are visual
+studies. Their installation, child protection and suitability for use
+need separate professional assessment. The model simulates locks only.
 
 OPEN ON A COMPUTER
 
@@ -68,14 +80,14 @@ bedrooms. Repeat the turn and return on the next stair for the study.
 The active floor tracks your height. The level tabs are also shortcuts.
 
 The front, utility and dining exits share the same court. The family
-garden and Zen garden each occupy a separate terrace. The lower approach
+garden and Balinese Garden each occupy a separate terrace. The lower approach
 and the MPR lawn connect below the study window. At the other level
 changes, use the house stairs or a garden shortcut. Use Open door or Space
 to enter a room and Close door to shut it again. The sit-out is on GF-2.
 
-V12 WALKTHROUGH DETAILS
+V14 WALKTHROUGH DETAILS
 
-From the Zen garden select Bay window walk for the return above the
+From the Balinese Garden select Bay window walk for the return above the
 lower porch. The plan and annotated views informed the shared roof,
 garden-side wall sections and sit-out steps. E1.01 gives a 1 in 8.8
 vehicle approach. The model uses a 7.04 m run from the porch apron to
@@ -84,9 +96,9 @@ porch edge, drive grading and planting are visual interpretations.
 
 The main porch holds two cars. The road edge is open and the kitchen
 has a planted screen. Camera 6 looks across the utility steps and jali.
-From Dining, choose Vacuum dock to see the appliance exit. Its base
-opens towards the breakfast aisle. The service cupboard above still
-faces the dining area. The vacuum is stationary.
+Check Camera 3 for the wider view across the front court. At the
+utility step, look towards the end of the planting to find the tiled
+storage shutters. Select the fitting at the bottom of the screen.
 
 Choose Master bath, then Steam station for the outlet and rotary control
 on the wall opposite the shower. In the lower garden, Pond steps & seating
@@ -103,14 +115,15 @@ In the kitchen, try Fridge & racks, select Fridge loft in the bottom
 picker, and click Open. The guided tour moves multiple cabinet fronts in
 one view together. Manual mode lets you inspect an individual unit.
 
-The 22-section tour runs for about 17 minutes at normal speed. It enters
+The 22-section tour lasts 18:23 at normal speed. It enters
 through the main door, passes through the kitchen and utility, circles
 the jali screen and comes back in through the dining patio. It visits
 the rooms and gardens, pauses by the lotus pond and returns to the main
 door. The last stretch goes around the upper garage and the parents'
 suite to the terrace ladder, ending at the solar roof and western hills.
-The distant landscape is an illustration. The front and back glass
-guards sit about 305 mm in from the outer slab edges with trailing plants.
+The distant landscape is an illustration. Fixed troughs follow
+the exposed roof edges. A recessed screen marks the inner terrace zone.
+Access to the glazed area is through one gate next to the solar canopy.
 The short cabinet and stepped cabinets follow the selected interior.
 The bank under the entire mid-landing has a plain utility finish.
 
@@ -119,6 +132,60 @@ on the terrace. Pause to change lighting or style or drag to look around.
 Resume turns you back to the route. Use the speed button to cycle through
 1, 1.5, 2 and 0.75 times walking pace. Stop or Escape leaves you exactly
 where you are. The tour starts afresh with doors shut each time.
+
+Tap or drag the timeline to jump to a point in the walk. The location
+and time appear when you pause, hover or drag. Thin marks on the bar
+show the start of each section. Seeking while paused keeps the tour
+paused. Dragging during playback resumes the tour when you let go.
+Use Tab to focus the timeline. Arrow keys move five seconds, Page Up
+and Page Down move thirty seconds, and Home and End go to either end.
+Press Space to pause or resume. Stop takes you back to manual walking
+from the current view, including partway up the stairs.
+
+TOUR LOCATIONS
+
+To watch an action, seek a few seconds before its start and resume.
+For the canopy gate, the first time is the way in and the second
+is the return. The passage gates close on the way back from the bay.
+The shortcuts take you to the selected view even with the gates closed.
+
+   0:21   Ventilated shoe bench
+   0:55   Breakfast seat
+   1:38   Utility vacuum shutter
+   2:07   Twin LPG storage
+   4:00   Irrigation controller
+   5:15   Garden balcony
+   5:47   Living balcony
+   8:44   Garden passage gate
+   8:53   Garage roof gate
+  13:14   Acoustic screens
+  16:43   Canopy gate
+  17:21   Canopy gate
+
+SECTIONS
+
+   0:00   Arrival · upper drive
+   0:48   Kitchen & breakfast counter
+   1:53   Utility courtyard & jali
+   2:43   Side garden & dining patio
+   3:35   Dining
+   4:07   Parents’ suite
+   5:06   Gallery & living
+   6:06   Master suite
+   7:12   Family living
+   7:59   Paludarium & Balinese Garden
+   9:36   Abhiraami’s suite
+  10:39   Arundhati’s suite
+  11:41   Lower landing
+  12:20   Study & lower bath
+  13:02   Home theatre
+  13:25   MPR garden & pond steps
+  13:55   Lotus pond
+  14:07   Lower garage & gardens
+  15:02   Return to the entrance
+  15:46   Front drive & side path
+  16:30   Roof garden & solar canopy
+  17:54   Solar roof seating & western hills
 
 Look at a door or cabinet. Click the action or press Space. If multiple
 fittings are in view, select one in the adjacent list. Step away from the
@@ -164,7 +231,8 @@ the utility screen. The four Wi-Fi points are inside the soffits.
 DESIGN NOTES
 
 Sapiens Default uses limewash and rattan with aqua, terracotta, olive
-and burgundy accents. The other four selections change surfaces,
+and burgundy accents. Abhiraami’s walls use beige limewash with the
+default selection. Choose Kerala / Bali for an olive feature wall. The other four selections change surfaces,
 artwork, furniture details, cabinet fronts and light fittings.
 The exterior, veneer doors, shower metals and paludarium stay consistent.
 The family floor and stair treads are the only intended timber flooring,
@@ -175,7 +243,8 @@ guide and sample images, E1.01 to E1.03, the four HVAC sheets, the three
 ELV sheets, the sections, the reference photo and the marked-up exterior
 views. Later site instructions take precedence where they differ.
 
-This is a design visualisation. Switch groups, heights and appliances
+This is a design visualisation. The two cupboard locks are visual details.
+Switch groups, heights and appliances
 at joinery are interpreted. Lights show representative day and night
 scenes. Individual circuits do not operate. Consult the approved drawings
 for installation. Roof edges, water, vegetation, lot boundaries, drive

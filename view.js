@@ -31,7 +31,16 @@ void main(){
  float flood=0.;
  if(zone>=35){
   vec4 t=transforms[zone-35];
-  if(t.x< -2.){
+  if(t.x< -3.5){
+   // Each slat travels in the guide, then curls onto the drum behind the valance.
+   P.y+=.697*t.y;
+   if(P.y>.701){
+     float u=(P.y-.701)/.058;
+     float rr=4.635-P.x-.00235*u;
+     P.xy=vec2(4.635-cos(u)*rr,.701+sin(u)*rr);
+     N.xy=mat2(cos(u),-sin(u),sin(u),cos(u))*N.xy;
+   }
+  }else if(t.x< -2.){
    flood=t.y;
    if(base.r>.976&&base.g>.85) {base=mix(vec3(.329,.315,.287),vec3(1.,.927,.706),flood);if(flood>.4)m=9;}
   }else{
@@ -49,10 +58,10 @@ void main(){
  }else if(zone==30){
    P.y=mix(P.y,-3.935,mechanics6.z);zone=0;
  }else if(zone==31){
-   P.x-=.328*fittings.x;zone=0;
+   if(P.x>3.05)flood=fittings.x*.72;P.x-=.328*fittings.x;zone=0;
  }else if(zone==32){
-   float a=-1.43*fittings.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
-   vec2 h=vec2(3.018,10.35);P.xz=h+r*(P.xz-h);N.xz=r*N.xz;zone=0;
+   float a=1.43*fittings.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
+   vec2 h=vec2(3.018,9.538);P.xz=h+r*(P.xz-h);N.xz=r*N.xz;zone=0;
  }else if(zone==33){
    float a=1.195*fittings.z;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));
    vec2 h=vec2(-4.929,.451);P.xy=h+r*(P.xy-h);N.xy=r*N.xy;zone=0;
@@ -207,7 +216,7 @@ void dress(inout vec3 c,inout float k,inout float sp,vec2 q,vec3 n){
  }else if(m==1&&base.r>.845){
   c=med?vec3(.947,.94,.862):modern?vec3(.943,.958,.948):vec3(.886,.817,.696);
   if(wall){
-   bool feature=distance(base,vec3(227.,213.,186.)/255.)<.0018;
+   bool feature=!(zone==2&&theme==0)&&distance(base,vec3(227.,213.,186.)/255.)<.0018;
    if(feature)c=mix(c,ac,med?.434:modern?.24:.253);
    if(farm&&zone==0&&feature&&n.z<-.64){
     c=masonry(q);k=1.;
@@ -359,7 +368,7 @@ void finish(inout vec3 col,inout float k,inout float sp,vec2 q,vec3 n){
  }
  if(m==1&&base.r>.845){
  if(abs(n.y)>.5){col=swatch(vec3(.922,.898,.835),vec3(.924,.869,.753),vec3(.999,.986,.923),vec3(.952,.951,.936),vec3(.91,.819,.659));return;}
- bool feature=distance(base,vec3(227.,213.,186.)/255.)<.0018;
+ bool feature=!(zone==2&&theme==0)&&distance(base,vec3(227.,213.,186.)/255.)<.0018;
  vec3 field=swatch(vec3(.933,.893,.796),vec3(.896,.816,.671),vec3(.993,.977,.914),vec3(.871,.866,.842),vec3(.817,.641,.451));
  if(tropical)ac=vec3(.263,.389,.211);
  if(med)ac=vec3(.126,.383,.636);
