@@ -295,3 +295,11 @@ body #foot:has(#focus8:not([hidden])) #links{flex:0 1 auto;flex-wrap:nowrap;flex
  .track13{height:32px}
  #preview13{bottom:calc(100% + 4px);padding:5px 10px}
 }
+
+.water17{display:flex;align-items:center;background:#123a32;border-radius:24px;padding:3px 3px 3px 12px;gap:5px;pointer-events:auto;flex:none;box-shadow:0 4px 20px #1a1c1524}
+.water17 select{color:#fff;font:600 13px system-ui;background:#123a32;border:none;cursor:pointer;padding:5px 0}
+#foot #links .water17 button{color:#183c32;background:#fff8e9;padding:10px 16px}
+#foot:has(.water17) #links{pointer-events:auto;max-width:min(88vw,640px);overflow:auto;align-items:center;scrollbar-width:thin}
+@media(max-width:860px),(max-height:560px){#foot:has(.water17) #links{flex-direction:row!important;flex-wrap:nowrap;justify-content:flex-start;max-width:90vw;gap:4px}
+#foot #links .water17 button{padding:9px 12px}.water17 select{font-size:12px;max-width:120px}}
+@media(max-height:460px){#foot:has(.water17) #links{max-width:calc(100vw - 226px)}}

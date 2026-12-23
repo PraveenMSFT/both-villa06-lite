@@ -18,7 +18,7 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 @media(max-width:850px){section{grid-template-columns:1fr}#chart,#rows{height:42vh;min-height:260px}article{padding:12px}#rows button{font-size:13px;padding:10px 3px}button,input,select{font-size:13px;padding:8px 11px}td,th{font-size:12px;padding:6px}main{padding:16px 3%}}
 </style>
 <main>
-<header><b>VILLA 06 &nbsp; / &nbsp; V14 Lite</b><a href="index.html">← Walkthrough</a></header>
+<header><b>VILLA 06 &nbsp; / &nbsp; V20 Lite</b><a href="index.html">← Walkthrough</a></header>
 <h1>Fittings &amp; services</h1>
 <p>Choose a floor and select a point on the plan or in the list. Heights are in metres above the local floor. Each row can include several switches and sockets on one plate.</p>
 <nav><button>GF</button><button>GF-1</button><button>GF-2</button><button>Terrace</button><span id="source"></span></nav>
@@ -36,7 +36,7 @@ details{margin:14px 0;padding:14px 18px;border:1px solid #d6dbd0;border-radius:1
 </section>
 <details><summary>How to read the plans</summary>
 <p>GF-1 includes the family room, 1.65 m below the entrance, and the bedroom landing, 3.15 m below. The lower stair landing belongs to GF-2. The stair corner next to the master dressing room is the plan origin. Positive X goes right and positive Z goes down.</p>
-<p>The blue symbols follow the electrical issue dated 28 August 2026. They retain the original drawing positions, including superseded AC symbols. The 3D model uses the coordinated HVAC and ELV sheets, the continuous GF soffit and the skylights shifted 1.8 m over family living. The rooftop equipment appears on the GF plan. Wi-Fi points are above the service ceiling.</p>
+<p>The blue symbols follow the electrical issue dated 28 August 2026. They retain the original drawing positions, including superseded AC symbols. The 3D model uses the coordinated HVAC and ELV sheets, the continuous GF soffit and the skylights shifted 1.8 m over family living. The Terrace tab shows the solar canopy, growing racks and outdoor heating equipment. Wi-Fi points are above the service ceiling.</p>
 <p>Heights, grouped controls and positions at joinery are interpreted. A provision identifies an outlet or control. A provision does not imply an installed appliance. Use the signed drawings for installation and circuit design.</p>
 </details>
 <details><summary>Kitchen and utility joinery</summary><p>Modelled from the IN.04 cabinet layouts. Each height range runs from the lower to the upper face of the module.</p><table><thead><tr><th>Module</th><th>Plan size (m)</th><th>Height (m)</th></tr></thead><tbody id="modules"></tbody></table></details>
@@ -61,13 +61,17 @@ function choose(i,scroll){
 function centre(x,z){let [a,b,w,h]=vb,c=$('chart'),sv=c.firstChild;let ratio=Math.min(sv.clientWidth/w,sv.clientHeight/h);
  c.scrollLeft=sv.clientWidth/2+(x*1000-a-w/2)*ratio-c.clientWidth/2;c.scrollTop=sv.clientHeight/2+(z*1000-b-h/2)*ratio-c.clientHeight/2}
 function plot(){
- vb=f===3?[-7060,-2600,7600,5800]:f===0?[-7500,-6650,14600,22900]:f===1?[-7730,-6370,14570,12550]:[-7900,-6700,15300,10030];
+ vb=f===3?[-6030,-3730,11075,11870]:f===0?[-7500,-6650,14600,22900]:f===1?[-7730,-6370,14570,12550]:[-7900,-6700,15300,10030];
  let s='<svg viewBox="'+vb.join(' ')+'" style="width:'+scale*100+'%;height:'+scale*100+'%">';
  for(let [y,x,z,u,v,m] of house.floors)if(flo(y)==f)s+=rect(x,z,u,v,'#fffefa','#d5d5cd');
  for(let [y,x,z,u,v,k] of house.obstacles)if(flo(y)==f)s+=rect(x,z,u,v,k?'#ece6da':'#75817b');
  for(let [y,n,x,z,u,v] of house.soffits)if(flo(y)==f)s+=rect(x,z,u,v,'#70ad9e44','#459f90','stroke-dasharray="90 40"');
  if(f===0)for(let z of [3.07,4.85])s+=rect(.38,z-.393,1.142,z+.393,'#a7dae6','#3984a2');
- if(f===3)s+=rect(-5.468,-1.572,-.604,2.176,'#70ad9e33','#225f55','stroke-dasharray="90 40"')+'<text x="-5210" y="-1150" font-size="186" fill="#356258">Solar roof</text>';
+ if(f===3){
+  s+='<polygon points="'+house.roof16.shade.map(([x,z])=>Math.round(x*1000)+','+Math.round(z*1000)).join(' ')+'" fill="#70ad9e33" stroke="#225f55" stroke-width="24" stroke-dasharray="90 40"/>';
+  for(let q of house.roof16.racks)s+=rect(...q,'#8eae77','#5a834e');
+  for(let [x,z,label] of [[-5040,1431,'Solar roof / lounge'],[1760,5350,'Open deck above dining'],[-488,1007,'Canopy services']])s+='<text x="'+x+'" y="'+z+'" font-size="199" fill="#214b41">'+label+'</text>';
+ }
  if(f!==3&&$('trace').checked)s+='<path fill="none" stroke="#1846c9" stroke-width="9" d="'+electricalTraces[f]+'"/>';
  if($('pins').checked)for(let [i,y,k,x,z,h,name] of visible)s+='<circle class="marker" data-i="'+i+'" cx="'+x*1000+'" cy="'+z*1000+'" r="'+(scale>1?96:142)+'" fill="'+colors[k]+'" stroke="white" stroke-width="19"><title>'+name+'</title></circle>';
  if(sel>=0){let [i,y,k,x,z]=points[sel];s+='<circle pointer-events="none" cx="'+x*1000+'" cy="'+z*1000+'" r="218" stroke="#bc3d23" fill="none" stroke-width="47"/>'}

@@ -1,28 +1,112 @@
-VILLA 06     /     BAREFOOT ON THE HILLS     /     V14 Lite
+VILLA 06     /     BAREFOOT ON THE HILLS     /     V20 Lite
 Kozhikode, Kerala
 
 Lite uses smaller meshes, lossless gzip packets, millimetre positions and a capped render buffer. Use this edition for mobile or limited memory. It needs a browser with DecompressionStream support.
 
-V14   /   THINGS TO TRY
+V20   /   START HERE
 
-Choose Dining patio, face the basin and change interior styles. Each
-theme has its own stone bowl, counter treatment and mirror. Look for
-the matching tropical planting through to the Balinese Garden.
+Extract this complete edition into its own folder. Double-click index.html.
+Full and Lite have the same tour, controls and five design themes.
 
-From the Balinese Garden follow the guarded path beside Abhiraami’s
-suite. Face either end gate. Use Unlock & open or press Space. After
-crossing, turn back and select Close & lock. The same controls work
-at the glazed terrace gate. Each gate stays open until you close it.
-The tour operates the latches and leaves, including when you rewind.
+THEATRE SEATS AND GARDEN ACCESS IN V20
 
-The entrance bench has a fired-clay base, ventilated dark walnut doors
-and a beige cushion. The new paired recesses are diagonally offset. Look
-for the flowering screen above the cylinder cupboard and follow the
-curved balcony rail to the wall beside the parents’ window.
+On GF-2 choose Home theatre. Face a chair, select Recliner 1 or
+Recliner 2 in the bottom action picker and press Recline. Choose
+Straighten to return it upright. Space also operates the selected chair.
+For a front view, choose Screen view and turn back towards the seats.
+The tour pauses to move both chairs together.
 
-The LPG bay, climb, railings, gate latches and terrace screen are visual
-studies. Their installation, child protection and suitability for use
-need separate professional assessment. The model simulates locks only.
+Both steps outside the theatre are clear of the garden path. The wall
+to the left of the Balinese Garden gate now meets the gatepost, with
+a grille up to the top of the gate.
+
+In each washroom the spray is on the seated person's right and the
+paper holder on the left. The two accessories are brushed bronze in
+the master, Abhiraami and Arundhati suites. They are brushed nickel
+in the parents' suite, powder room and GF-2 bathroom.
+
+CLOTHES HANGERS IN V19
+
+Face a folded hanger, then press Space or choose Open. The view moves
+to the side of its opening path. Choose Close to fold it away. If the
+path is blocked, step back until the full hanger is in view.
+
+The kitchen side of the dining patio and the Family garden have dark
+Type 1 arms with hanger loops and an extending tip. The powder room
+side of the patio and the Balinese garden entry have white Type 2
+racks. Their side panels swing out before the six drying bars extend.
+The four terrace lines run from the canopy to a fixed frame.
+
+The tour demonstrates both directions at each wall. Use the timeline
+below to revisit a particular rack. The terrace frame stays open.
+
+LPG BAY, STUDY AND ENTRANCE LOCKS
+
+In the front garden, face the Twin 17 kg LPG bay beside the utility
+steps. Select Open to swing both leaves clear and roll the cylinders
+forward on their round trolleys. Close reverses the sequence. The
+walkthrough demonstrates this at Twin LPG storage. A 1.5 ft granite
+strip joins the leg wash to the steps and the level bay. The soap and
+dispensers sit on the shelf above the cylinders.
+
+In the GF-2 study, change the theme to see the coordinated finish
+across the full shelving and storage wall. The sit-out door now matches
+the front entrance lock. Its camera and fingerprint reader are visual
+models only. The walkthrough does not use your camera or collect
+biometric data.
+
+SHOWER AND STEAM PREVIEWS
+
+In Rooms & plan open the Master, Abhiraami or Arundhati bath. Choose
+Rain & jets at the bottom of the view. Pick an outlet, then press Run.
+The first option plays all water outlets together. Scroll the bottom
+controls sideways on smaller screens. Each preview ends automatically.
+
+The rain head cycles through rain, drops and mist. The shoulder shower
+changes from drops to a cascade. The upper two jets sweep from side to
+side. The lower two stay focused. The hand shower cycles through mist,
+a focused stream and a wider spray. There is a separate bath spout.
+All three baths have a straight row of six inset bronze controls.
+In the parents' and GF-2 bathrooms, the recessed controls, overhead
+shower, spout, bypass lever and hand shower are static brushed nickel
+models. The lower trim borrows the Beam lever and button layout. The
+temperature index illustrates the proposed control, not a product
+specification. Both these rooms and Abhiraami's bathroom have centred
+commodes with paper holders fastened to the tiled wall.
+
+In the master bath, choose Steam station and press Run. The sliding
+glass closes before steam rises from the dispenser. Open glass and
+Close glass also operate independently. Basin & WC returns to the vanity.
+The flow effects illustrate the design. They do not predict water
+pressure, coverage or temperature.
+
+GARDENS AND ACCESS
+
+The three tiers under the kitchen window share the wall finish.
+Look above the low flowers for burgundy foliage and taller tropical
+blooms. From the family garden, look over the boundary at the stepped
+woodland. The planted tiers and their heights are illustrative.
+On GF-2, face the front of the garden seat and open the shoe drawer.
+
+The upper gallery grille now continues on both sides of the pillar.
+The handrail runs through the stair turns. In the family garden, the
+railing at the exposed edge remains and the wall-side rail is gone.
+
+Face a gate, select Unlock & open or press Space. Walk through, turn
+around and select Close & lock. This works at both front side paths,
+both ends of the Balinese Garden passage and the two terrace gates.
+
+The west end of the canopy, fence and vegetable racks has been pulled
+back 80 cm to open the view toward the hills. The lounge gate separates
+the chairs and growing area from the stair approach. The canopy gate
+leads to the services side, where the outer grilles have been removed.
+The model illustrates intended access and does not certify child safety.
+The tour works the locks. Direct room shortcuts bypass the gates.
+
+This walkthrough uses the corrected plans and sections, A-101 and
+the DWG terrace layout. Directions here follow the A1.01 plan. The roof
+clearances, rails, walkways, positions of services and site grading
+are for visual review. Confirm them separately before construction.
 
 OPEN ON A COMPUTER
 
@@ -85,13 +169,12 @@ and the MPR lawn connect below the study window. At the other level
 changes, use the house stairs or a garden shortcut. Use Open door or Space
 to enter a room and Close door to shut it again. The sit-out is on GF-2.
 
-V14 WALKTHROUGH DETAILS
+V20 WALKTHROUGH DETAILS
 
 From the Balinese Garden select Bay window walk for the return above the
 lower porch. The plan and annotated views informed the shared roof,
-garden-side wall sections and sit-out steps. E1.01 gives a 1 in 8.8
-vehicle approach. The model uses a 7.04 m run from the porch apron to
-the lower gate and a drop of 0.80 m. The outer walkway width,
+garden-side wall sections and sit-out steps. A1.03 and section BB give a 1 in 8.8 rear slope. The model starts it
+at the sit-out edge and continues 9.57 m to the transition by the road. The outer walkway width,
 porch edge, drive grading and planting are visual interpretations.
 
 The main porch holds two cars. The road edge is open and the kitchen
@@ -103,7 +186,7 @@ storage shutters. Select the fitting at the bottom of the screen.
 Choose Master bath, then Steam station for the outlet and rotary control
 on the wall opposite the shower. In the lower garden, Pond steps & seating
 shows the stone seats and the path between them and the water.
-The study and stair window sills sit 75 cm above their local floors.
+Stair window sills are 57 cm and 75 cm above the respective landings.
 The exposed exterior brickwork uses the same fired clay in every theme.
 
 The action picker is at the bottom beside the view hints. If the row of
@@ -115,15 +198,14 @@ In the kitchen, try Fridge & racks, select Fridge loft in the bottom
 picker, and click Open. The guided tour moves multiple cabinet fronts in
 one view together. Manual mode lets you inspect an individual unit.
 
-The 22-section tour lasts 18:23 at normal speed. It enters
+The 22-section tour lasts 20:38 at normal speed. It enters
 through the main door, passes through the kitchen and utility, circles
 the jali screen and comes back in through the dining patio. It visits
 the rooms and gardens, pauses by the lotus pond and returns to the main
 door. The last stretch goes around the upper garage and the parents'
 suite to the terrace ladder, ending at the solar roof and western hills.
-The distant landscape is an illustration. Fixed troughs follow
-the exposed roof edges. A recessed screen marks the inner terrace zone.
-Access to the glazed area is through one gate next to the solar canopy.
+The distant landscape is an illustration. The canopy is set
+back from the outer edge. The terrace gate divides its two halves.
 The short cabinet and stepped cabinets follow the selected interior.
 The bank under the entire mid-landing has a plain utility finish.
 
@@ -153,14 +235,29 @@ The shortcuts take you to the selected view even with the gates closed.
    0:55   Breakfast seat
    1:38   Utility vacuum shutter
    2:07   Twin LPG storage
-   4:00   Irrigation controller
-   5:15   Garden balcony
-   5:47   Living balcony
-   8:44   Garden passage gate
-   8:53   Garage roof gate
-  13:14   Acoustic screens
-  16:43   Canopy gate
-  17:21   Canopy gate
+   2:45   Dining garden gate
+   3:01   Dining patio · kitchen side · Type 1 hanger
+   3:15   Dining patio · powder side · Type 2 hanger
+   4:25   Irrigation controller
+   5:41   Garden balcony
+   6:12   Living balcony
+   7:19   Steam enclosure
+   7:23   Master suite shower
+   7:38   Steam
+   8:42   Family garden · Type 1 hanger
+   9:34   Balinese garden · Type 2 hanger
+   9:54   Garden passage gate
+  10:03   Garage roof gate
+  11:34   Abhiraami’s suite shower
+  12:44   Arundhati’s suite shower
+  14:44   Acoustic screens
+  14:52   Theatre recliners
+  16:37   Garden shoe storage
+  18:04   Ladder garden gate
+  18:39   Solar lounge gate
+  18:52   Canopy gate
+  19:41   Permanent terrace drying lines
+  19:54   Canopy gate
 
 SECTIONS
 
@@ -168,24 +265,24 @@ SECTIONS
    0:48   Kitchen & breakfast counter
    1:53   Utility courtyard & jali
    2:43   Side garden & dining patio
-   3:35   Dining
-   4:07   Parents’ suite
-   5:06   Gallery & living
-   6:06   Master suite
-   7:12   Family living
-   7:59   Paludarium & Balinese Garden
-   9:36   Abhiraami’s suite
-  10:39   Arundhati’s suite
-  11:41   Lower landing
-  12:20   Study & lower bath
-  13:02   Home theatre
-  13:25   MPR garden & pond steps
-  13:55   Lotus pond
-  14:07   Lower garage & gardens
-  15:02   Return to the entrance
-  15:46   Front drive & side path
-  16:30   Roof garden & solar canopy
-  17:54   Solar roof seating & western hills
+   4:00   Dining
+   4:32   Parents’ suite
+   5:31   Gallery & living
+   6:31   Master suite
+   8:03   Family living
+   9:00   Paludarium & Balinese Garden
+  10:46   Abhiraami’s suite
+  11:55   Arundhati’s suite
+  13:11   Lower landing
+  13:50   Study & lower bath
+  14:31   Home theatre
+  15:06   MPR garden & pond steps
+  15:35   Lotus pond
+  15:47   Lower garage & gardens
+  16:50   Return to the entrance
+  17:34   Front drive & side path
+  18:27   Planted terrace & solar canopy
+  20:06   Vegetable racks & western hills
 
 Look at a door or cabinet. Click the action or press Space. If multiple
 fittings are in view, select one in the adjacent list. Step away from the
@@ -249,7 +346,7 @@ at joinery are interpreted. Lights show representative day and night
 scenes. Individual circuits do not operate. Consult the approved drawings
 for installation. Roof edges, water, vegetation, lot boundaries, drive
 gradient and garden contours are illustrative. The lighting is baked
-and the water, fish and mist are static.
+and the paludarium water, fish and mist are static.
 
 Selected design references
 
@@ -261,3 +358,32 @@ Mediterranean colours and finishes
 https://www.architecturaldigest.com/story/mediterranean-interior-design-101
 Tropical planting and architecture
 https://www.archdaily.com/1027359/sensorium-tropical-shelter-arti-design-studio
+
+
+OPTIONAL REGRESSION CHECKS
+
+The walkthrough does not use the checks folder. To test a future build,
+use Node.js 22.15 or newer from the extracted folder and run
+
+    node checks/run.cjs
+
+The sixteen test groups check both cabinet pairs, car and walking clearance,
+the stepped garden, the lower built-in seat, continuity of exterior walls
+and paving, pond depth and planting, terrace equipment and borders,
+the absence of terrace glass fencing, guard coverage, road views and the tour.
+They read the actual packaged model and exit with a nonzero code on failure.
+Checks also cover artwork, continuous handrails, granite, planters,
+the sloping roofs, lock and gate movement, the stepped woodland, drawer
+clearance, physical jet and knob counts, steam enclosure and timed flows.
+The V18 checks cover the granite link, both trolleys, the cupboard,
+the study wall in five finishes and both entrance locks.
+The V19 checks test leaf lighting in the kitchen garden, the four wall
+racks, the tour demonstrations and the permanent terrace lines.
+The V20 checks cover all six pairs of toilet accessories, their sides
+and finishes, the three revised WC positions and wall anchors, the
+narrower vanity, two static shower sets and the garden gate and grille.
+They also check that paths remain clear of both theatre
+steps and that both recliners work independently and in the tour.
+Run once per edition. A deliberate redesign can require a corresponding
+change to the expected measurements in the tests. Investigate failures
+against the design before changing those expectations.

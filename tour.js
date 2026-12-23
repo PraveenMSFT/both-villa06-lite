@@ -10,7 +10,7 @@ const groups=[
 groups[0].push(['Entrance & garden',36,37,38,39],['Kitchen & utility details',40,41,45,64]);
 groups[1].push(['Balinese Garden',42]);
 groups[2].push(['Porch & garden',43,44]);
-groups[3]=[['Roof terrace',51,52,53,63,59,62,60,54,55,56]];groups[0].push(['Outside',46,57]);groups[1].push(['Family garden',47],['Garage terrace',58,65]);groups[2].push(['Outside',49,61,50]);
+groups[3]=[['Roof terrace',51,55,60,66,52,53,63,59,62,54,67,56]];groups[0].push(['Outside',46,57]);groups[1].push(['Family garden',47],['Garage terrace',58,65]);groups[2].push(['Outside',49,61,50]);
 const styleNames=['Sapiens','Kerala / Bali','Mediterranean','Minimalist','Indian Rustic'];
 const stylesMenu=$('#stylesMenu'),styleButton=$('#stylesButton');
 function openStyles(show){
@@ -48,18 +48,91 @@ const nearby={
  36:[[37,'Upper porch'],[38,'Utility entrance']],37:[[36,'Entrance lobby'],[38,'Utility entrance']],38:[[45,'Porch view'],[7,'Utility']],45:[[37,'Upper porch'],[38,'Utility entrance']],
  40:[[41,'Fridge & racks'],[6,'Kitchen']],41:[[40,'Breakfast counter'],[7,'Utility']]
 };
+const rooms17={2:'main',19:'arun',22:'abhi'};
+const outlets17=[
+ ['all','All outlets'],['rain','Rain shower'],['shoulder','Shoulder shower'],
+ ['j0','Massage jet 1'],['j1','Massage jet 2'],['j2','Focused jet 1'],['j3','Focused jet 2'],
+ ['hand','Hand shower'],['spout','Bath spout'],['steam','Steam']
+];
+let bathPanel17=null;
+function clear17(){
+ if(bathPanel17||cam.flow){bathPanel17=null;cam.flow=null;$('#inspection').textContent='';lastLink=''}
+}
+function setFlow17(key,id,t,duration){
+ const rig=house.hydro.find(q=>q.key===key);
+ if(!rig||id==='steam'&&!rig.steam)throw Error('Unavailable outlet');
+ const phase=Math.min(.9999,Math.max(0,t/duration));
+ let label=outlets17.find(e=>e[0]===id)[1];
+ const modes={rain:['Rain','Drops','Mist'],hand:['Mist','Focused','Diffused'],shoulder:['Drops','Cascade'],all:['Rain and shoulder drops','Heavy drops and cascade','Mist and diffused spray']};
+ const list=modes[id];
+ if(list)label+=(id==='all'?'  ·  ':'  /  ')+list[Math.floor(phase*list.length)];
+ cam.flow={rig,id,t,duration,phase};
+ return label
+}
+function play17(index,id){
+ if(driver||shot9||doorStep||!rooms17[index])return;
+ const steam=id==='steam';
+ if(steam&&index!==2)return;
+ focusBath(index,steam?2:1);
+ bathPanel17.id=id;
+ const q=house.hydro.find(v=>v.key===rooms17[index]);
+ const tap=id[0]==='j'?q.jets[+id[1]]:q[id];
+ if(tap&&!steam){
+  const [x,y,z]=tap;
+  cam.yaw=Math.atan2(x-cam.x,cam.z-z);
+  cam.pitch=id==='spout'?-.733:id==='rain'?.07:id==='shoulder'?-.16:id==='hand'?-.246:id==='j2'||id==='j3'?-.596:-.26;
+  cam.fov=id==='rain'?1.61:id==='spout'?1.06:1.235;
+ }
+ lastLink='';update();
+ // The demonstration starts only after closing the last pane.
+ const glass=named.steamGlass.id;
+ if(steam){mechanics.target[glass]=0;lastDoor=null}
+ const delay=steam?mechanics.state[glass]/1.39+.08:0;
+ const duration=(id==='all'||id==='hand'||id==='rain')?8.4:6.5;
+ const label=setFlow17(rooms17[index],id,-delay,duration);
+ $('#inspection').textContent=delay>.12?'Closing shower glass':label;
+ mark()
+}
+function tickFlow17(dt){
+ const f=cam.flow;
+ if(!f||driver)return false;
+ if(!bathPanel17||cam.fixed||cam.stair||cam.floor!==f.rig.f||selected!==bathPanel17.index){clear17();return true}
+ const t=f.t+dt;
+ if(t>=f.duration||(f.id==='steam'&&mechanics.target[named.steamGlass.id])){
+  cam.flow=null;$('#inspection').textContent='';return true
+ }
+ const label=setFlow17(f.rig.key,f.id,t,f.duration);
+ if(t>=0&&$('#inspection').textContent!==label)$('#inspection').textContent=label;
+ mark();return true
+}
+function controls17(index){
+ const wrap=document.createElement('div'),select=document.createElement('select'),run=document.createElement('button');
+ wrap.className='water17';
+ select.setAttribute('aria-label','Shower outlet');
+ for(let [id,name] of outlets17){
+  if(id==='steam'&&index!==2)continue;
+  const q=document.createElement('option');q.value=id;q.textContent=name;select.append(q)
+ }
+ select.value=bathPanel17.id;
+ run.textContent='Run';run.title='Run the selected outlet once';
+ run.onclick=()=>play17(index,select.value);
+ wrap.append(select,run);stairLinks.append(wrap)
+}
+
 const angles={
- 2:[[3.73,-1.358,2.41,-.788,-.134,1.337],[4.38,-1.568,4.866,-.313,-.015,1.544],[4.045,-.895,4.456,-1.69,-.42,1.5]],
+ 2:[[3.41,-1.358,2.41,-.788,-.134,1.337],[4.714,-1.393,4.751,-.18,-.056,1.762],[3.93,-.968,4.642,-1.677,-.383,1.39]],
  5:[[-4.882,9.988,-4.503,10.853,-.317,1.49],[-5.974,9.885,-5.789,11.243,.055,1.554]],
- 19:[[3.73,-1.358,2.41,-.788,-.134,1.337],[4.468,-1.581,4.842,-.277,.025,1.57]],
- 22:[[-1.136,-3.423,-1.957,-2.223,-.276,1.356],[-.854,-3.495,-.492,-2.284,.018,1.548]],
+ 19:[[3.41,-1.358,2.41,-.788,-.134,1.337],[4.714,-1.393,4.751,-.18,-.056,1.762]],
+ 22:[[-1.411,-2.23,-1.925,-3.375,-.276,1.356],[-.587,-2.246,-.569,-3.57,-.064,1.704]],
   33:[[3.807,-1.524,2.958,-.316,-.33,1.355],[4.954,-1.541,4.717,-.302,.055,1.57]]
 };
-function focusBath(index,mode){release9();doorStep=null;
+function focusBath(index,mode){clear17();release9();
+ if(mode&&rooms17[index])bathPanel17={index,id:mode===2?'steam':'all'};
+ doorStep=null;
  let [x,z,tx,tz,pitch,fov]=angles[index][mode];
  turnOff();selected=index;activeName=stops[index][1];
  Object.assign(cam,{x,z,pitch,fov,yaw:Math.atan2(tx-x,z-tz),eyeAdjust:mode===2?-.246:mode?-.18:-.184});
- $('#inspection').textContent=mode===0?'Countertop basin and western WC':mode===2?'Steam outlet and mechanical thermostat in brushed bronze, opposite the shower':index===2?'Rain shower, twin shoulder sprays and six body jets with six inline controls. The steam station is on the opposite wall.':(index===19||index===22)?'Rain and shoulder showers, four body jets, hand shower, spout and six thermostatic controls':'Shower area with a glass partition';
+ $('#inspection').textContent=mode===0?'Countertop basin and western WC':mode===2?'Brushed bronze steam outlet and thermostat inside the sliding glass enclosure':rooms17[index]?'Choose an outlet and press Run to preview its flow.':'Shower area with a glass partition';
  mark();update();canvas.focus({preventScroll:true})
 }
 function actuate(i){
@@ -79,6 +152,7 @@ function contextualLinks(){
   if(cam.floor===0&&(index===3||cam.x< -3.42&&cam.z<6.99&&cam.z>5.49))return [opt(5,'Raise leg rest','Lower leg rest'),[5,'Bathroom']];
   if(cam.floor===-3.15&&(index===17||index===18))return [opt(named.arunWear.id,'Slide wardrobe','Close wardrobe'),[18,'Dressing'],[19,'Bathroom']];
  }
+ if(bathPanel17&&bathPanel17.index===index)return [[-901,bathPanel17.id,index],[-1,'Basin & WC',index],...(index===2?[[-3-named.steamGlass.id,mechanics.target[named.steamGlass.id]?'Close glass':'Open glass']]:[])];
  if(angles[index])return [[-1,'Basin & WC',index],[-2,index===2||index===19||index===22?'Rain & jets':'Shower',index],...(index===2?[[ -900,'Steam station',2]]:[])];
  if(cam.floor===0&&!cam.stair&&cam.z>6.9&&cam.z<9.59&&cam.x> -2.09&&cam.x<1.85)
   return [[-3,mechanics.target[0]?'Close picture':'Reveal DB'],...(nearby[index]||[])];
@@ -93,7 +167,7 @@ let tick=0,dirty=true,prev=0,lastMove=0,speed=1,drag=null,keys=new Set(),tap=nul
 const homeView=()=>getLevel(cam.floor);
 const turnOff=()=>{keys.clear();drag=null;tap=null;pad.forEach(b=>b.classList.remove('down'))};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function visit(index,initial=false){release9();doorStep=null;if(driver)stop8();lastDoor=null;cam.fixed=false;cam.stair=null;cam.ladder=null;mechanics.ride=0;
+function visit(index,initial=false){clear17();release9();doorStep=null;if(driver)stop8();lastDoor=null;cam.fixed=false;cam.stair=null;cam.ladder=null;mechanics.ride=0;
  const [floor,name,x,z,yaw,pitch]=stops[index];
  openStyles(false);$('#inspection').textContent='';cam.eyeAdjust=0;
  turnOff();selected=index;activeName=name;lastLabel='';
@@ -129,7 +203,7 @@ function sector(c){
  return -1
 }
 let returnView=null;
-function openCamera(i){release9();doorStep=null;if(driver)stop8();
+function openCamera(i){clear17();release9();doorStep=null;if(driver)stop8();
  turnOff();openStyles(false);if(explore.open)explore.close();
  if(!cam.fixed)returnView=[{...cam},selected,activeName];
  let [name,x,y,z,tx,ty,tz,fov,type]=house.cameras[i];
@@ -210,6 +284,7 @@ function update(){
  let localLinks=contextualLinks(),list=localLinks||linksFor(),id=String(list);
  if(id!==lastLink){
  stairLinks.innerHTML='';list.forEach(([i,t,room])=>{
+ if(i===-901){controls17(room);return}
  let b=document.createElement('button');b.innerHTML='<svg><use href="#'+(localLinks?'look':'steps')+'"/></svg>'+t;b.onclick=()=>i===-900?focusBath(2,2):i<=-3?actuate(-3-i):i<0?focusBath(room,-1-i):visit(i);stairLinks.append(b)});
  lastLink=id
  }
@@ -227,6 +302,10 @@ function mapPlan(f){
  return '<rect x="'+X(x)+'" y="'+Y(z)+'" width="'+Math.max(.3,(r-x)*scale)+'" height="'+Math.max(.3,(s-z)*scale)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'}
  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Choose a room on the floor plan">';
  for(let [y,x,z,r,s,m] of slabs)svg+=rect(x,z,r,s,(x===-8.41||x===-8.42||x===5.786||x===-6.459&&z>.3)?'#d1deca':m==='758c481'?'#bed5af':m.startsWith('ac5')?'#e1c8ad':y===-1.65?'#ccdbcc':'#fffcf5','#948975',1.12);
+ if(f===3){
+   svg+='<polygon points="'+house.roof16.shade.map(([x,z])=>X(x)+','+Y(z)).join(' ')+'" stroke="#267260" fill="#d7ece2"><title>Solar canopy</title></polygon>';
+   for(let q of house.roof16.racks)svg+=rect(...q,'#a0c193','#5c885e');
+ }
  for(let [y,x,z,r,s,kind] of house.obstacles){
  if(getLevel(y)!==f)continue;
  svg+=rect(x,z,r,s,kind===0?'#48574e':'#e0d6c4',kind===0?'#48574e':'#b5a995',kind===0?1.14:.5)}
@@ -272,7 +351,7 @@ function mapPlan(f){
  b.onmouseenter=()=>$('#pin'+id)?.classList.add('on');
  b.onmouseleave=()=>{if(id!==here)$('#pin'+id)?.classList.remove('on')};
  listing.append(b);
- let x=X(v[6]),z=Y(v[7]),rad=f===0?15.1:12.5;
+ let x=X(v[6]),z=Y(v[7]),rad=f===0?15.1:f===3?10.3:12.5;
  svg+='<g role="button" tabindex="0" id="pin'+id+'" class="pin '+on+'" data-id="'+id+'" aria-label="'+v[1]+'" transform="translate('+x+' '+z+')"><title>'+v[1]+'</title><circle r="'+rad+'"/><text y="4.3">'+num+'</text></g>'
  }}
  if(f===homeView()){
@@ -301,7 +380,7 @@ function draw(now){
  cam.yaw+=da*dt*1.55;cam.pitch=clamp(cam.pitch+dp*dt*1.085,-1.39,1.39);
  let step=dt*(key('ShiftLeft')||key('ShiftRight')?2.68:1.57)/Math.max(1,Math.hypot(dx,dz));
  if(dx||dz||tap){
- if(cam.eyeAdjust){cam.eyeAdjust=0;cam.fov=1.145;$('#inspection').textContent=''}
+ clear17();if(cam.eyeAdjust){cam.eyeAdjust=0;cam.fov=1.145;$('#inspection').textContent=''}
  selected=-1;let a=cam.yaw;
  if(tap){
  let pace=Math.min(tap.l,1.82*dt);tap.l-=pace;
@@ -336,8 +415,9 @@ function draw(now){
  }
  for(let i=0;i<mechanics.state.length;i++){
   const t=mechanics.target[i],p=mechanics.state[i];
-  if(t!==p&&elapsed){mechanics.state[i]=reduced&&!driver?t:p+clamp(t-p,-elapsed*1.39,elapsed*1.39);before=true;mark()}
+  if(t!==p&&elapsed){mechanics.state[i]=reduced&&!driver?t:p+clamp(t-p,-elapsed*changeRate18(i),elapsed*changeRate18(i));before=true;mark()}
  }
+ if(tickFlow17(dt))before=true;
  if(before){
  if(!driver)refresh8();
  render(cam);
@@ -357,7 +437,7 @@ function candidates(){
   if(a.f!==cam.floor)continue;
   const door=a.kind==='door';
   let dx=a.x-cam.x,dz=a.z-cam.z,d=Math.hypot(dx,dz);
-  if(d>(door?2.86:2.43)||!door&&a.key!=='seat'&&a.key!=='ledge'&&dx*a.s-dz*a.c<-.109)continue;
+  if(d>(door?2.86:2.43)||!door&&!(a.chair&&cam.z<-1.91&&cam.x>.11)&&a.key!=='seat'&&a.key!=='ledge'&&dx*a.s-dz*a.c<-.109)continue;
   let dir=Math.abs(wrap8(Math.atan2(dx,-dz)-cam.yaw));
   let p=Math.atan2(a.y-1.536-(cam.eyeAdjust||0),d),dp=Math.abs(p-cam.pitch);
   if(dir>(door?1.15:1.08)&&d>.42||dp>(door?1.36:1.39)&&d>.52)continue;
@@ -388,15 +468,15 @@ function refresh8(){
   nearKey=key;sel.innerHTML='';sel.hidden=list.length<2;
   for(let a of list){
    let opt=document.createElement('option');opt.value=a.id;
-   opt.textContent=a.name+(list.filter(b=>b.name===a.name).length>1?' · '+(1+list.filter(b=>b.name===a.name&&b.id<a.id).length):'');
+   opt.textContent=(a.rack?'Type '+a.rack+' hanger':a.name)+(list.filter(b=>b.name===a.name).length>1?' · '+(1+list.filter(b=>b.name===a.name&&b.id<a.id).length):'');
    sel.append(opt)
   }
   focused=same&&list.includes(focused)?focused:list[0];sel.value=String(focused.id);
-  if(list.length===1)$('#label8').textContent=focused.name;
+  if(list.length===1)$('#label8').textContent=focused.rack?'Type '+focused.rack+' hanger':focused.name;
   $('#label8').hidden=list.length>1
  }
  if(!focused)return;
- if(performance.now()>focusUntil)act.textContent=focused.gate?(mechanics.target[focused.id]?'Close & lock':'Unlock & open'):focused.key==='docking'?(mechanics.target[focused.id]?'Lower shutter':'Raise shutter'):(mechanics.target[focused.id]?'Close':'Open')+(focused.kind==='door'?' door':'');
+ if(performance.now()>focusUntil)act.textContent=focused.chair?(mechanics.target[focused.id]?'Straighten':'Recline'):focused.gate?(mechanics.target[focused.id]?'Close & lock':'Unlock & open'):focused.key==='docking'?(mechanics.target[focused.id]?'Lower shutter':'Raise shutter'):(mechanics.target[focused.id]?'Close':'Open')+(focused.kind==='door'?' door':'');
 }
 
 // Approach the selected fitting first, then start its mechanism with the camera at rest.
@@ -436,7 +516,7 @@ function lookAt9(id,value,a,from){
   }
  }
  let x=focus.x,z=focus.z,y=focus.y;
- if(a&&a.kind==='storage'&&id>5){
+ if(a&&(a.kind==='storage'||a.rack||a.chair)&&id>5){
   // Use the accessible face of the cabinet. Only take a step back when the floor is clear.
   const sep=()=>Math.hypot(x-p.x,z-p.z);
   let cx=p.x,cz=p.z,front=(p.z-z)*a.c-(p.x-x)*a.s;
@@ -455,11 +535,39 @@ function lookAt9(id,value,a,from){
   if(a.key==='kit26'&&sep()<.6)y=2.477;
   // Check the entire short move, including opened leaves, before choosing a less oblique view.
   function position(u,v){
-   if(Math.hypot(cam.x-u,cam.z-v)>(a.key==='kit26'?2.64:1.55))return false;
+   if(Math.hypot(cam.x-u,cam.z-v)>(a.key==='kit26'||a.chair?2.64:1.55))return false;
    for(let j=1;j<=50;j++){
     if(!allowed(a.f,lerp8(cam.x,u,j/50),lerp8(cam.z,v,j/50),.138))return false
    }
    p.x=u;p.z=v;return true
+  }
+  if(a.chair){
+   // Frame the moving leg rest as well as the top of the backrest.
+   if(cam.x<.601)position(.317,a.chair===1?-2.229:-4.89);
+   else if(!position(3.26,a.chair===1?-4.57:-2.885))position(3.211,z);
+   x=1.38
+  }
+  if(a.rack){
+   // The mechanism can sweep across the user's eye line. First find a
+   // clear view from the path on this side of the same wall.
+   if(!position(...a.watch)){
+    const gap=a.reach+.42;
+    position(a.x-gap*a.s,a.z+gap*a.c)
+   }
+   if(value&&hangerSweep19(a,p.x,p.z,.142)){
+    $('#act8').textContent='Step clear';focusUntil=performance.now()+1080;
+    setTimeout(()=>{focusUntil=0;refresh8()},1140);return
+   }
+   const reach=a.rack===1?.36:.24;
+   x-=a.s*reach;z+=a.c*reach;
+  }
+  if(a.key==='gasBay'){
+   // Position the observer off the travel path, keeping the castors and ledge in frame.
+   position(4.692,14.83);
+   if(value&&inside(p.x,p.z,3.41,14.21,4.23,15.45)){
+    $('#act8').textContent='Step clear';focusUntil=performance.now()+1080;
+    setTimeout(()=>{focusUntil=0;refresh8()},1140);return
+   }
   }
   if(a.key==='kit26'){if(!position(1.418,11.959))position(1.704,11.812);y=a.y}
   if(a.key==='arunWear'||a.key==='masterWear'){
@@ -469,20 +577,27 @@ function lookAt9(id,value,a,from){
    }
   }
  }
- const h=Math.hypot(x-p.x,z-p.z),height=a?.gate?.668:door?1.05:y;
+ const h=Math.hypot(x-p.x,z-p.z),height=a?.gate?(a.h>1.4?.995:.668):door?1.05:y;
  const low=height<.86;
- const ey=door?-.065:low?-.264:id===5?-.221:height>2.2?.047:-.054;
+ const ey=a?.chair&&p.x<.601?.14:a?.rack?(a.rack===1?(a.f===0?.612:.474):.258):door?-.065:low?-.264:id===5?-.221:height>2.2?.047:-.054;
  const eye=1.536+ey;
  let tilt=Math.atan2(height-eye,Math.max(h,.003)),yaw=Math.atan2(x-p.x,p.z-z);
  if(id===0){yaw=Math.atan2(-1.156,-.491);tilt=.023}
  const aspect=(typeof innerWidth==='number'&&innerHeight)?innerWidth/innerHeight:1.6;
  const scale=Math.max(1,Math.min(1.35,1/aspect));
  const span=Math.hypot(h,height-eye);
- const size=Math.max(Math.min(a?.gate?1.26:door?1.86:focus.h,2.42),Math.min(focus.w,3.1)/aspect);
+ const size=Math.max(Math.min(a?.gate?(a.h>1.4?2.02:1.26):door?1.86:focus.h,2.42),Math.min(focus.w,3.1)/aspect);
  let lens=clamp(Math.max(1.042,2*Math.atan2(size*.645,span)/scale),1.012,1.649);
  if(id===1||id===2)lens=1.41;
+ if(a?.chair)lens=rackLens19(h>1.75?1.05:1.35,aspect);
  if(id===3||id===4)lens=1.354;
- let travel=Math.hypot(cam.x-p.x,cam.z-p.z),ang=wrap8(yaw-cam.yaw);
+ if(a?.key==='gasBay'){tilt=Math.atan2(.05-(eye-.486),Math.max(.37,h-.135));lens=aspect<1?1.53:1.345}
+ if(a?.rack){
+   const drop=a.f===0?.45:a.f===-3.15?.15:p.x>6.1?.15:0;
+   tilt=Math.atan2(height-(a.rack===1?.03:0)-eye+drop,Math.max(.31,h));
+   lens=rackLens19(a.rack===1?.787:a.w>1.4?1.318:1.173,aspect)
+  }
+  let travel=Math.hypot(cam.x-p.x,cam.z-p.z),ang=wrap8(yaw-cam.yaw);
  // Cap the tilt when looking almost vertically at a high loft.
  tilt=clamp(tilt,-1.353,1.353);
  let ms=reduced?1:Math.min(1380,213+320*Math.max(Math.abs(ang),Math.abs(tilt-cam.pitch),travel*1.46));
@@ -515,12 +630,16 @@ function operate9(){
  }
  lookAt9(id,target,a)
 }
+function rackLens19(lens,aspect){
+ return Math.min(2.115,2*Math.atan(Math.tan(lens*.5)*Math.max(1,(lens<1?1.57:1.28)/(aspect*Math.max(1,Math.min(1.35,1/aspect))))))
+}
 function frame9(d,v,yaw,pitch){
  let [angle,p,lens,hold,seconds]=v,change=wrap8(angle-yaw),f0=cam.fov;
+ if(v[5]===19)lens=rackLens19(lens,typeof innerWidth==='number'&&innerHeight?innerWidth/innerHeight:1.6);
  let t=Math.max(seconds,Math.abs(change)/1.52);
  return {time:t+hold,frame(s){
   let r=ease8(Math.min(1,s/t));
-  cam.yaw=yaw+change*r;cam.pitch=lerp8(pitch,p,r);cam.fov=lerp8(f0,lens,r)
+  cam.yaw=yaw+change*r;cam.pitch=lerp8(pitch,p,r);cam.fov=lerp8(f0,lens,r);if(v[5]===19)cam.eyeAdjust=r*(v[6]||0)
  }}
 }
 
@@ -535,7 +654,7 @@ function tourUI(){
  $('#speed8').textContent=d.speed+'×';
  $('#detail8').textContent=d.detail||'';
 }
-function stop8(){
+function stop8(){clear17();
  if(!driver)return;
  if(lastDoor&&!mechanics.target[lastDoor.id])lastDoor=null;
  driver=null;turnOff();cam.eyeAdjust=0;selected=-1;mechanics.ride=0;
@@ -555,7 +674,7 @@ function pause8(value){
 }
 function start8(){
  if(driver){pause8();return}
- if(cam.fixed)closeCamera();
+ clear17();if(cam.fixed)closeCamera();
  release9();doorStep=null;openStyles(false);turnOff();lastDoor=null;selected=-1;lastLabel='';lastLink='!';
  if(explore.open)explore.close();if(info.open)info.close();
  mechanics.ride=0;mechanics.state.fill(0);mechanics.target.fill(0);
@@ -569,6 +688,7 @@ function start8(){
 function tripSegment(d,rec){
  let [name,k,v,note]=rec,yaw=cam.yaw,pitch=cam.pitch;
  d.detail=note||'';
+ if(k==='flow')return {time:v[2],frame(){}};
  if(k==='frame')return frame9(d,v,yaw,pitch);
  if(k==='look'){
   let delta=wrap8(v[0]-yaw),turn=Math.max(.28,Math.abs(delta)/1.43,Math.abs(pitch-v[1])/.91);
@@ -576,7 +696,7 @@ function tripSegment(d,rec){
  }
  if(k==='event'){
   let [id,target,duration,label]=v;
-  d.detail=label+' · '+(id===2?target?'Raise':'Lower':id===5?target?'Extend':'Fold':id===1?target?'Close':'Open':target?'Open':'Close');
+  d.detail=label+' · '+(label==='Theatre recliners'?target?'Recline':'Straighten':id===2?target?'Raise':'Lower':id===5?target?'Extend':'Fold':id===1?target?'Close':'Open':target?'Open':'Close');
   let a=goods.find(q=>q.id===id);if(a?.kind==='door')lastDoor=target?a:null;
   for(let key of (Array.isArray(id)?id:[id]))mechanics.target[key]=target;
   return {time:duration,frame(){}}
@@ -590,7 +710,7 @@ function tripSegment(d,rec){
    cam.pitch=.386-.60*ease8(clamp((d/.9-.283)/.43,0,1))+.08*u/(Math.PI/2)
   }}
  }
- let fInitial=cam.fov;
+ let fInitial=cam.fov,lift19=cam.eyeAdjust>.15?cam.eyeAdjust:0;
  let [f,pts]=v,steps=k==='stair',lens=[0],total=0;
  for(let i=1;i<pts.length;i++){
   let a=pts[i-1],b=pts[i];total+=Math.hypot(a[0]-b[0],a[1]-b[1],steps?b[4]-a[4]:0);lens.push(total)
@@ -616,7 +736,7 @@ function tripSegment(d,rec){
   let tilt=k==='pond'?Math.atan2(-1.426+.483*clamp((-x-.11)/1.086,0,1),Math.hypot(x+1.052,z+4.562)):steps?(at(l+.47)[3]<at(l-.37)[3]?-.327:.041):-.127;
   if(t<=turn){let u=ease8(t/turn);cam.yaw=yaw+delta*u;cam.pitch=lerp8(pitch,tilt,u)}
   else{cam.yaw+=clamp(wrap8(heading(l)-cam.yaw)*(1-Math.exp(-dt*7.4)),-dt*2.275,dt*2.275);cam.pitch+=(tilt-cam.pitch)*(1-Math.exp(-dt*5))}
-  cam.eyeAdjust=.014*Math.sin(l*8.34)*Math.sin(Math.PI*r);
+  cam.eyeAdjust=lift19*(1-ease8(Math.min(1,t/.737)))+.014*Math.sin(l*8.34)*Math.sin(Math.PI*r);
  }}
 }
 
@@ -637,7 +757,7 @@ function timeline13(){
   if(rec[0]!==previous){chapters.push(total);previous=rec[0]}
   const to=mechanics.target.slice(),moving=[];
   for(let i=0;i<to.length;i++)if(from[i]!==to[i]){
-   moving.push(i);mechanics.state[i]=from[i]+clamp(to[i]-from[i],-1.39*step.time,1.39*step.time)
+   moving.push(i);mechanics.state[i]=from[i]+clamp(to[i]-from[i],-changeRate18(i)*step.time,changeRate18(i)*step.time)
   }
   // Yaw and pitch during motion have a damped response. Sample just those
   // two channels so the view is independent of frame rate and seek history.
@@ -677,8 +797,13 @@ function position13(d,t,force=false){
   d.detail=part.detail;lastDoor=part.door;
   for(let i=0;i<part.from.length;i++){mechanics.state[i]=part.from[i];mechanics.target[i]=part.to[i]}
  }
- for(const i of part.moving)mechanics.state[i]=part.from[i]+clamp(part.to[i]-part.from[i],-1.39*d.elapsed,1.39*d.elapsed);
+ for(const i of part.moving)mechanics.state[i]=part.from[i]+clamp(part.to[i]-part.from[i],-changeRate18(i)*d.elapsed,changeRate18(i)*d.elapsed);
  sample13(part,d.elapsed);
+ const rec17=itinerary[part.n];
+ if(rec17[1]==='flow'){
+   const [key,id,duration]=rec17[2],label=setFlow17(key,id,d.elapsed,duration);
+   if(label!==d.detail){d.detail=label;$('#detail8').textContent=label}
+ }else cam.flow=null;
  d.pose=[cam.yaw,cam.pitch,cam.fov];
  if(changed)tourUI();else paintTimeline13(d);
  update();mark()

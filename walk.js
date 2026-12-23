@@ -33,11 +33,76 @@ function doors8(y,x,z,r){
  }
  return false
 }
+function changeRate18(i){return goods[i-7]?.chair?1/1.9:goods[i-7]?.rack?1/1.68:i===named.gasBay.id?1/1.37:1.39}
+function travel18(state){
+ const a=named.gasBay;
+ const v=Math.min(1,Math.max(0,((state[a.id]||0)-.46)/.54));
+ return a.roll*v*v*(3-2*v)
+}
+// Four independent wall fittings. All transformations use the same progress for
+// playing, reversing, scrubbing the tour and switching back to manual mode.
+function racksPose19(state){
+ const m=new Float32Array(64),smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ for(const a of house.actions){
+   if(!a.rack)continue;
+   const p=state[a.id]||0,o=a.slot*16;
+   const hinge=(i,x,z,dx,dz,t)=>{
+     const c=Math.cos(t),s=Math.sin(t);
+     const X=a.x+a.c*x-a.s*z,Z=a.z+a.s*x+a.c*z;
+     const U=a.x+a.c*dx-a.s*dz,W=a.z+a.s*dx+a.c*dz;
+     m.set([c,s,U-c*X+s*Z,W-s*X-c*Z],o+4*i);
+   };
+   if(a.rack===1){
+     const [x,z,l,b,e,ext]=a.links;
+     const a0=1.485*smooth(p/.83),a1=-3.054*smooth((p-.06)/.81),a2=1.49*smooth((p-.09)/.83);
+     const X=x+l*Math.cos(a0)-.023*Math.sin(a0),Z=z+l*Math.sin(a0)+.023*Math.cos(a0);
+     const U=X-b*Math.cos(a1)-.046*Math.sin(a1),W=Z-b*Math.sin(a1)+.046*Math.cos(a1);
+     hinge(0,x,z,x,z,a0);hinge(1,x+l,z+.023,X,Z,a1);
+     hinge(2,x+l-b,z+.069,U,W,a2);
+     const tail=ext*smooth((p-.73)/.27);
+     hinge(3,x+l-b,z+.069,U+tail*Math.cos(a2),W+tail*Math.sin(a2),a2)
+   }else{
+     // Swing both cheeks out, then draw the six crossbars along the channels.
+     const L=a.w/2-.009,turn=Math.PI*.5*smooth(p/.49);
+     hinge(0,-L,.114,-L,.114,turn);
+     hinge(1, L,.114, L,.114,-turn);
+     const r=smooth((p-.51)/.49);
+     hinge(2,0,0,0,r*.111,0);
+     hinge(3,0,0,0,r*((L-.062)/5-.013),0)
+   }
+ }
+ return m
+}
+function hangerSweep19(a,x,z,r){
+ const dx=x-a.x,dz=z-a.z,t=dx*a.c+dz*a.s,h=dz*a.c-dx*a.s;
+ return h>-.01&&h<a.reach+r&&Math.abs(t)<a.w/2+r;
+}
+
+// XY revolute joints, one set per seat. The carriage moves forward as the
+// back tips, keeping the headrest clear of the passage behind the row.
+function seats20(state){
+ const m=new Float32Array(24);
+ function joint(k,a,x,y,dx,dy){
+  const c=Math.cos(a),s=Math.sin(a);
+  y-=6.3;
+  m[k]=c;m[k+1]=s;m[k+2]=dx+x-c*x+s*y;m[k+3]=dy+y-s*x-c*y
+ }
+ for(let i=0;i<2;i++){
+  const t=state[(i?named.recliner2:named.recliner1).id]||0;
+  const v=t*t*(3-2*t);
+  joint(4*i,.462*v,.817,.544,.28*v,-.039*v);
+  joint(8+4*i,1.483*v,1.671,.442,.173*v,.029*v);
+  joint(16+4*i,.052*v,.817,.50,.208*v,-.032*v)
+ }
+ return m
+}
+
 function pose8(state){
  let m=new Float32Array(4*221);
  for(let j=0;j<house.rigs.length;j++){
   let [id,k,x,z,t,room]=house.rigs[j],p=state[id]||0;
-  if(k===5||k===6){
+  if(id===named.gasBay.id)p=Math.min(1,p/.42);
+   if(k===5||k===6){
    // Local motion of a sliding lock bolt precedes the swing. On closing it extends only after docking.
    let u=Math.min(1,p/.22),v=Math.max(0,(p-.22)/.78);
    let turn=t*v*v*(3-2*v),c=Math.cos(turn),s=Math.sin(turn);
@@ -59,9 +124,17 @@ function pose8(state){
  return m
 }
 
+const drying19=goods.filter(a=>a.rack);
 function allowed(y,x,z,r=.132){
  if(doors8(y,x,z,r))return false;
  const extent=i=>Math.max(mechanics.state[i],mechanics.target[i]);
+ for(const a of drying19)if(a.f===y&&extent(a.id)>.00001&&hangerSweep19(a,x,z,r))return false;
+ if(y===0&&extent(named.gasBay.id)>.001&&inside(x,z,3.545-r,14.363-r,4.072+r,15.297+r))return false;
+ if(y===-6.3&&z>-4.6&&z<-2.52){
+  for(const a of [named.recliner1,named.recliner2]){
+   if(extent(a.id)>0&&Math.abs(z-a.z)<.413+r*.82&&x>.493-r*.82&&x<2.262+r*.82)return false
+  }
+ }
  if(y===-6.3&&extent(1)>.03){
   if((Math.abs(x-.028)<.047+r&&z> -2.90-r&&z< -1.803+r)||(Math.abs(z+1.824)<.045+r&&x>-.03-r&&x<1.015+r))return false
  }
@@ -82,16 +155,17 @@ function allowed(y,x,z,r=.132){
  }return true
 }
 function locate(y,x,z){let p=areas[levels.indexOf(y)].names.find(q=>inside(x,z,q[2],q[3],q[4],q[5]));return p?p[1]:['Upper gallery','Half-landing','Bedroom landing','Lower landing','Roof terrace'][levels.indexOf(y)]}
-const runSide=z=>z>.195&&z<.956?1:z>1.41&&z<2.155?2:0;
+const runSide=z=>z>.195&&z<.928?1:z>1.462&&z<2.155?2:0;
 
 // Shared centreline for the animated climb, manual walking, reverse travel
 // and the timeline. Distances follow the rise and run, then a tangent arc.
-const climb14={rise:3.51,run:2.18,approach:.234,x:-7.13,z:9.135,entry:-6.169,deck:6.303,r:.33};
+const climb14={rise:3.60,run:2.18,approach:.234,x:-7.13,z:9.135,entry:-6.169,deck:6.303,r:.33};
 climb14.flight=Math.hypot(climb14.rise,climb14.run);
 climb14.bend=climb14.approach+climb14.flight+.088;
 climb14.length=climb14.bend+climb14.r*Math.PI/2+.631;
 function onClimb14(c,d,face=false){
  const a=climb14;
+ const offset15=c.ladder?.offset15??(face&&c.floor===3.15&&!c.ladder?c.z-a.deck:0);
  d=Math.min(a.length,Math.max(0,d));
  const f=Math.max(0,Math.min(1,(d-a.approach)/a.flight));
  const t=Math.max(0,Math.min(Math.PI/2,(d-a.bend)/a.r));
@@ -101,8 +175,13 @@ function onClimb14(c,d,face=false){
  c.x=a.x+a.r*(1-Math.cos(t))+straight;
  c.floor=f<.5?0:3.15;
  if(face&&Number.isFinite(c.yaw))c.yaw+=t-(c.ladder?.turn??(d>a.bend?Math.PI/2:0));
- c.ladder=p>0&&p<1?{p,y:-.36+a.rise*f,turn:t}:null;
+ c.ladder=p>0&&p<1?{p,y:-.45+a.rise*f,turn:t}:null;
  if(!c.ladder){c.x=p?a.entry:a.x;c.z=p?a.deck:a.z}
+ if(offset15&&d>a.length-.631){
+   const g=1-(a.length-d)/.631;
+   if(c.ladder)c.ladder.offset15=offset15;
+   c.z+=offset15*g*g*(3-2*g)
+ }
  return t
 }
 function advance(c,x,z){
@@ -115,7 +194,7 @@ function advance(c,x,z){
  if(!c.stair&&c.floor===0&&Math.abs(x-a14.x)<.251&&z<a14.z&&c.z>=a14.z){
    onClimb14(c,a14.z-z,true);return
  }
- if(!c.stair&&c.floor===3.15&&Math.abs(z-a14.deck)<.241&&x<a14.entry&&c.x>=a14.entry){
+ if(!c.stair&&c.floor===3.15&&z>a14.deck-.441&&z<a14.deck+.241&&x<a14.entry&&c.x>=a14.entry){
    onClimb14(c,a14.length+x-a14.entry,true);return
  }
  let upper=c.stair?.upper, side=runSide(z);
@@ -138,7 +217,7 @@ function advance(c,x,z){
    return
   }
   if(x>4.04||z<.195||(!side&&x<3.33)||x<3.33&&z>2.155)return;
-  let t=Math.max(0,Math.min(1,x/(side===2?3.013:3.224)));
+  let t=Math.max(0,Math.min(1,(x+(side===2?0:.135))/(side===2?3:3.30)));
   let y=upper-(side===2?3.15-1.50*t:1.65*t);
   c.stair={upper,y};c.floor=upper===0?(y>-.83?0:y> -2.40?-1.65:-3.15):y> -4.8?-3.15:-6.3;
   c.x=x;c.z=z;return
